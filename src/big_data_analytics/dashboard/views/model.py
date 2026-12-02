@@ -1,4 +1,4 @@
-"""Deliverable 4: anomaly-detection analytics and model performance."""
+"""Anomaly-detection analytics and model performance."""
 
 import streamlit as st
 
@@ -15,7 +15,7 @@ else:
     c1, c2, c3 = st.columns(3)
     c1.metric("Latest model", latest["model_version"])
     c2.metric("Threshold τ", f"{latest['threshold']:.4f}", help="99th percentile of training scores")
-    c3.metric("Trained on steps", f"{latest['train_step_from']}–{latest['train_step_to']}")
+    c3.metric("Trained on steps", f"{latest['train_step_from']}-{latest['train_step_to']}")
 
 days = db.anomaly_stats_days(s)
 if not days:
@@ -37,7 +37,7 @@ st.altair_chart(
     use_container_width=True,
 )
 st.caption(
-    "isFraud is used only for evaluation, never as a feature (report, Section 5.2). "
+    "isFraud is used only for evaluation, never as a feature."
     "With about 0.1% fraud, precision per step rests on a handful of alerts: read the trend, not single steps."
 )
 
