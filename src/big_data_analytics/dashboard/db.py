@@ -6,6 +6,7 @@ Every query reads whole partitions by their key, as the serving-layer schema was
 from __future__ import annotations
 
 import uuid
+from collections.abc import Mapping
 from datetime import datetime, timezone
 
 import pandas as pd
@@ -26,7 +27,9 @@ def connect(host: str = config.CASSANDRA_HOST, port: int = config.CASSANDRA_PORT
 
 
 def _frame(rows) -> pd.DataFrame:
-    return pd.DataFrame(list(rows))
+    return pd.DataFrame(
+        [{k: dict(v) if isinstance(v, Mapping) else v for k, v in row.items()} for row in rows]
+    )
 
 
 # real-time views
