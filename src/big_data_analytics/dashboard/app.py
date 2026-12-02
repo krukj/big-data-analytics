@@ -1,0 +1,34 @@
+"""Streamlit entry point.
+
+    uv run --group dashboard streamlit run src/big_data_analytics/dashboard/app.py
+
+Reads only from Cassandra, connection settings come from environment variables, see config.py.
+"""
+
+from pathlib import Path
+
+import streamlit as st
+
+st.set_page_config(page_title="Fraud monitoring", layout="wide")
+
+VIEWS = Path(__file__).parent / "views"
+
+page = st.navigation(
+    [
+        st.Page(VIEWS / "alerts.py", title="Alert queue", default=True),
+        st.Page(VIEWS / "live.py", title="Live monitor"),
+        st.Page(VIEWS / "history.py", title="Transaction history"),
+        st.Page(VIEWS / "model.py", title="Detection and model"),
+    ]
+)
+
+try:
+    from big_data_analytics.dashboard import ui
+
+    ui.session()
+except Exception as exc:
+    st.error(f"Cannot connect to Cassandra: {exc}")
+    st.caption("Is the stack running (docker compose up -d) and has cassandra-init applied schema.cql?")
+    st.stop()
+
+page.run()
