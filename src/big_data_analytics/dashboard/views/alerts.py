@@ -55,7 +55,7 @@ columns = ["step", "anomaly_score", "rank_in_step", "within_capacity", "type", "
 event = st.dataframe(
     queue[columns],
     hide_index=True,
-    use_container_width=True,
+    width="stretch",
     on_select="rerun",
     selection_mode="single-row",
     #new key after each decision clears the selection, so the next row is
@@ -99,7 +99,7 @@ with left:
                 ["event_time", "event_type", "device_id", "device_type", "operating_system", "browser"]
             ],
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
         )
 
 with right:

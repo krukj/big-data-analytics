@@ -31,9 +31,9 @@ def live() -> None:
     c4.metric("Anomaly rate", f"{current['anomaly_rate']:.2%}")
 
     left, right = st.columns(2)
-    left.altair_chart(ui.line(series, "step", "transactions", "Transactions per step"), use_container_width=True)
+    left.altair_chart(ui.line(series, "step", "transactions", "Transactions per step"), width="stretch")
     right.altair_chart(
-        ui.line(series, "step", "anomalies", "Anomalies per step"), use_container_width=True
+        ui.line(series, "step", "anomalies", "Anomalies per step"), width="stretch"
     )
 
     tx = db.transactions(s, int(current["step"]), limit=200)
@@ -45,7 +45,7 @@ def live() -> None:
     st.dataframe(
         tx[["type", "amount", "name_orig", "name_dest", "anomaly_score", "is_anomaly", "is_late", "model_version"]],
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
         column_config={
             "amount": st.column_config.NumberColumn(format="%.2f"),
             "anomaly_score": st.column_config.ProgressColumn(min_value=0.0, max_value=1.0, format="%.3f"),

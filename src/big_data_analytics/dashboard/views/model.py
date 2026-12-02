@@ -26,15 +26,15 @@ stats = db.anomaly_stats(s, days).sort_values("step")
 tau = None if runs.empty else float(runs.iloc[0]["threshold"])
 
 left, right = st.columns(2)
-left.altair_chart(ui.line(stats, "step", "anomaly_rate", "Anomaly rate per step", y_format=".2%"), use_container_width=True)
+left.altair_chart(ui.line(stats, "step", "anomaly_rate", "Anomaly rate per step", y_format=".2%"), width="stretch")
 percentiles = ui.multi_line(stats, "step", ["score_p99", "score_p50"], "Score percentiles (dashed: τ)", y_format=".3f")
 if tau is not None:
     percentiles = percentiles + ui.hrule(tau)
-right.altair_chart(percentiles, use_container_width=True)
+right.altair_chart(percentiles, width="stretch")
 
 st.altair_chart(
     ui.multi_line(stats, "step", ["precision", "recall"], "Precision and recall against PaySim isFraud", y_format=".0%"),
-    use_container_width=True,
+    width="stretch",
 )
 st.caption(
     "isFraud is used only for evaluation, never as a feature."
@@ -46,5 +46,5 @@ if not runs.empty:
     st.dataframe(
         runs[["model_version", "trained_at", "train_step_from", "train_step_to", "train_rows", "threshold", "metrics", "artifact_path"]],
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
