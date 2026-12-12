@@ -7,7 +7,8 @@ from pathlib import Path
 import pandas as pd
 from confluent_kafka import Producer
 
-from config import (
+from generator.config import (
+    COLS,
     FIRST_STEP,
     KAFKA_BROKER,
     LATENCY,
@@ -18,17 +19,6 @@ from config import (
 )
 
 logger = logging.getLogger(__name__)
-
-COLS = [
-    "type",
-    "amount",
-    "nameOrig",
-    "oldbalanceOrg",
-    "newbalanceOrig",
-    "nameDest",
-    "oldbalanceDest",
-    "newbalanceDest",
-]
 
 
 class StreamProducer:

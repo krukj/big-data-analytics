@@ -5,4 +5,4 @@ COPY . /app
 WORKDIR /app
 RUN uv sync --locked  
 ENV PYTHONPATH=/app
-CMD ["uv", "run", "./simulator/stream_producer.py"]
+CMD ["uv", "run", "./generator/stream_producer.py"]

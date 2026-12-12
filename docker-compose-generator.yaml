@@ -2,7 +2,7 @@ services:
   generator:
     build:
       context: .
-      dockerfile: ./simulator/Dockerfile
+      dockerfile: ./generator/Dockerfile
     environment:
       - KAFKA_BROKER=kafka:19092
     volumes:

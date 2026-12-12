@@ -2,9 +2,7 @@
 
 import os
 
-CASSANDRA_HOST = os.getenv("CASSANDRA_HOST", "localhost")
-CASSANDRA_PORT = int(os.getenv("CASSANDRA_PORT", "9042"))
-KEYSPACE = os.getenv("CASSANDRA_KEYSPACE", "fraud_detection")
+from big_data_analytics.config import *
 
 # half of the replay pace R = 10 s, so no step is missed
 REFRESH_SECONDS = int(os.getenv("DASHBOARD_REFRESH_SECONDS", "5"))
@@ -21,8 +19,6 @@ LOGIN_CONTEXT_SECONDS = 24 * 3600  # 24 simulated hours before the transaction
 PENDING = "pending"
 CONFIRMED = "confirmed"
 FALSE_POSITIVE = "false_positive"
-
-STEPS_PER_DAY = 24
 
 
 def day_of_step(step: int) -> int:

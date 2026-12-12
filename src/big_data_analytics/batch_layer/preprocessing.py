@@ -1,57 +1,19 @@
 import logging
 
-from batch_layer.config import (  # type: ignore
-    MINIO_PASSWORD,
-    MINIO_URL,
-    MINIO_USER,
-    SPARK_CONFIG,
-)
-from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 from pyspark.sql.types import (
     DoubleType,
 )
-from pyspark.sql.utils import AnalysisException
+
+from .base import BaseSparkReader
 
 logger = logging.getLogger(__name__)
 
 
-class DataCleaner:
-    def __init__(self, lookback_steps: int = 1):
-        self.spark = (
-            SparkSession.builder.appName("StreamCleaner")
-            .config("spark.jars.packages", SPARK_CONFIG)
-            .config("spark.hadoop.fs.s3a.endpoint", MINIO_URL)
-            .config("spark.hadoop.fs.s3a.access.key", MINIO_USER)
-            .config("spark.hadoop.fs.s3a.secret.key", MINIO_PASSWORD)
-            .config("spark.hadoop.fs.s3a.path.style.access", "true")
-            .config(
-                "spark.hadoop.fs.s3a.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem"
-            )
-            .config("spark.sql.sources.partitionOverwriteMode", "dynamic")
-            .getOrCreate()
-        )
-        self.lookback_steps = lookback_steps
-
-    def _get_last_processed_step(self, clean_path: str) -> int | None:
-        try:
-            df_clean = self.spark.read.parquet(clean_path)
-            if "step" not in df_clean.columns:
-                return None
-            row = df_clean.select(F.max("step").alias("max_step")).first()
-            return row["max_step"] if row is not None else None
-        except AnalysisException:
-            return None
-
-    def _read_incremental(self, raw_path: str, clean_path: str) -> DataFrame:
-        df = self.spark.read.parquet(raw_path)
-        last_step = self._get_last_processed_step(clean_path)
-
-        if last_step is not None and "step" in df.columns:
-            start_step = max(0, last_step - self.lookback_steps)
-            df = df.filter(F.col("step") >= start_step)
-
-        return df
+class DataCleaner(BaseSparkReader):
+    def __init__(self, lookback_steps: int = 1, app_name: str = "SparkDataCleaner"):
+        super().__init__(lookback_steps, app_name)
 
     def clean_transactions(self, df: DataFrame) -> DataFrame:
         df = df.dropDuplicates()
@@ -118,8 +80,17 @@ class DataCleaner:
             clean_logins_path = "s3a://clean-logins-data/"
 
             logger.info("Reading data")
-            df_transactions = self._read_incremental(raw_tx_path, clean_tx_path)
-            df_logins = self._read_incremental(raw_logins_path, clean_logins_path)
+            last_processed_step_tx = self._get_max_step_from_parquet(clean_tx_path)
+            df_transactions = self._read_incremental_from_path(
+                raw_tx_path, last_processed_step_tx
+            )
+            last_processed_step_logins = self._get_max_step_from_parquet(
+                clean_logins_path
+            )
+            df_logins = self._read_incremental_from_path(
+                raw_logins_path, last_processed_step_logins
+            )
+
             logger.info(f"Read {df_transactions.count()} rows of transaction data")
             logger.info(f"Read {df_logins.count()} rows of logins data")
 

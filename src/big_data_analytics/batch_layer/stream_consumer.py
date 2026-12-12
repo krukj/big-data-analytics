@@ -1,7 +1,9 @@
-from pyspark.sql import SparkSession  # noqa: I001
+import logging
+
+from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, from_json
 
-from batch_layer.config import (  # type: ignore
+from .config import (  # type: ignore
     KAFKA_BROKER,
     LOGIN_TOPIC,
     LOGINS_SCHEMA,
@@ -12,6 +14,8 @@ from batch_layer.config import (  # type: ignore
     TRANSACTION_TOPIC,
     TRANSACTIONS_SCHEMA,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def consume():
@@ -26,7 +30,7 @@ def consume():
         .config("spark.hadoop.fs.s3a.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem")
         .getOrCreate()
     )
-
+    logger.info(f"Consuming messages from topic {TRANSACTION_TOPIC}")
     df_transactions = (
         spark.readStream.format("kafka")
         .option("kafka.bootstrap.servers", KAFKA_BROKER)
@@ -38,6 +42,8 @@ def consume():
         )
         .select("data.*")
     )
+    logger.info(f"Consuming messages from topic {LOGIN_TOPIC}")
+
     df_logins = (
         spark.readStream.format("kafka")
         .option("kafka.bootstrap.servers", KAFKA_BROKER)
@@ -47,7 +53,7 @@ def consume():
         .select(from_json(col("value").cast("string"), LOGINS_SCHEMA).alias("data"))
         .select("data.*")
     )
-
+    logger.info("Writing transactions to MinIO")
     parq_transactions = (
         df_transactions.writeStream.format("parquet")
         .outputMode("append")
@@ -57,7 +63,7 @@ def consume():
         .trigger(availableNow=True)
         .start()
     )
-
+    logger.info("Writing logins to MinIO")
     parq_logins = (
         df_logins.writeStream.format("parquet")
         .outputMode("append")

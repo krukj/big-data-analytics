@@ -3,29 +3,17 @@ import logging
 import numpy as np
 import pandas as pd
 
-from config import (
+from generator.config import (
+    DEVICE_COLUMNS,
     IDENTITY_RAW_FILE,
+    LOGIN_SCENARIOS,
+    NEAR_WINDOW_HOURS,
     PAYSIM_RAW_FILE,
     PROCESSED_DIR,
     RANDOM_SEED,
     RAW_STREAM_DIR,
     SPLIT_STEP,
 )
-
-NEAR_WINDOW_HOURS = 6
-
-DEVICE_COLUMNS = ["DeviceType", "id_30", "id_31", "DeviceInfo", "id_33"]
-LOGIN_SCENARIOS = {
-    "NORMAL_LOGIN": ["LOGIN_SUCCESS"],
-    "SINGLE_FAILURE": ["LOGIN_FAILED", "LOGIN_SUCCESS"],
-    "MULTIPLE_FAILURES": [
-        "LOGIN_FAILED",
-        "LOGIN_FAILED",
-        "LOGIN_FAILED",
-        "LOGIN_SUCCESS",
-    ],
-    "MULTIPLE_LOGINS": ["LOGIN_SUCCESS", "LOGIN_SUCCESS"],
-}
 
 logger = logging.getLogger(__name__)
 
