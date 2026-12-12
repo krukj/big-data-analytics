@@ -3,7 +3,7 @@ import logging
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as sf
 
-from config import (
+from .config import (
     MINIO_PASSWORD,
     MINIO_USER,
 )
