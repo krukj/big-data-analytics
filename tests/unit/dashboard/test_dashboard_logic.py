@@ -64,7 +64,12 @@ def test_capacity_and_decision_summaries():
     cap = logic.capacity_summary(alerts_frame(), 1)
     dec = logic.decision_summary(alerts_frame())
     assert cap == {"alerts": 4, "steps": 2, "over_capacity": 2, "max_per_step": 3}
-    assert dec == {"pending": 2, "confirmed": 1, "false_positive": 1, "confirmed_share": 0.5}
+    assert dec == {
+        "pending": 2,
+        "confirmed": 1,
+        "false_positive": 1,
+        "confirmed_share": 0.5,
+    }
 
 
 def test_login_summary_flags_takeover_pattern():
@@ -120,8 +125,19 @@ def test_fake_step_matches_schema_and_threshold():
     """
     world = fake_data.FakeWorld(seed=1)
     data = fake_data.stream_step(world, 510, 500)
-    flagged = {t["tx_id"] for t in data["transactions"] if t["anomaly_score"] >= world.threshold}
+    flagged = {
+        t["tx_id"]
+        for t in data["transactions"]
+        if t["anomaly_score"] >= world.threshold
+    }
     assert {a["tx_id"] for a in data["alerts"]} == flagged
     assert all(a["status"] == config.PENDING for a in data["alerts"])
     assert all(e["event_time"] <= (510 - 1) * 3600 for e in data["logins"])
-    assert set(data["transactions"][0]) >= {"step", "event_time", "tx_id", "anomaly_score", "is_anomaly", "is_fraud"}
+    assert set(data["transactions"][0]) >= {
+        "step",
+        "event_time",
+        "tx_id",
+        "anomaly_score",
+        "is_anomaly",
+        "is_fraud",
+    }

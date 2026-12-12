@@ -15,6 +15,7 @@ dependencies = [
     "pandas>=3.0.6",
     "pyarrow>=26.0.0",
     "pyspark>=4.3.0",
+    "ruff>=0.17.7",
 ]
 
 [project.scripts]

@@ -19,7 +19,7 @@ def topics(kafka_admin):
 
 def test_required_topics_exist(topics):
     """Verify kafka-init created the topics used by the pipeline.
-    
+
     Steps:
     1. List the topics of the broker with the Kafka AdminClient.
     Expected:
@@ -30,7 +30,7 @@ def test_required_topics_exist(topics):
 
 def test_topics_have_three_partitions(topics):
     """Verify each pipeline topic has the configured number of partitions.
-    
+
     Steps:
     1. List the topics of the broker with the Kafka AdminClient.
     2. Count the partitions of the three pipeline topics.
