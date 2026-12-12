@@ -1,4 +1,3 @@
-import sys
 from datetime import datetime, timedelta
 
 from airflow import DAG
@@ -22,9 +21,18 @@ with DAG(
 
     @task
     def upload_streams_to_minio():
-        sys.path.append("/app/src/big_data_analytics")
         from batch_layer.stream_consumer import consume  # type: ignore
 
         consume()
 
+    @task
+    def clean_data():
+        from batch_layer.preprocessing import DataCleaner  # type: ignore
+
+        data_cleaner = DataCleaner()
+        data_cleaner.run()
+
     upload_task = upload_streams_to_minio()
+    clean_data_task = clean_data()
+
+    upload_task >> clean_data_task

@@ -11,14 +11,15 @@ import pytest
 pytestmark = pytest.mark.integration
 
 DAG_ID = "stream_to_minio"
+EXPECTED_TASKS = {"upload_streams_to_minio", "clean_data"}
 
 
 def test_dag_file_imports_without_errors(airflow):
     """Verify Airflow parses the stream_to_minio DAG file without import errors.
-    
-    Steps:
+
+        Steps:
     1. Run airflow dags list-import-errors -o json in the scheduler container.
-    Expected:
+        Expected:
     - No import error refers to the stream_to_minio DAG file.
     """
     output = airflow("dags", "list-import-errors", "-o", "json")
@@ -28,24 +29,43 @@ def test_dag_file_imports_without_errors(airflow):
 
 def test_dag_is_registered(airflow):
     """Verify the stream_to_minio DAG is registered in the scheduler.
-    
-    Steps:
+
+        Steps:
     1. Run airflow dags list -o json in the scheduler container.
-    Expected:
+        Expected:
     - stream_to_minio is among the listed dag_ids.
     """
     dags = json.loads(airflow("dags", "list", "-o", "json"))
     assert DAG_ID in {dag["dag_id"] for dag in dags}
 
 
-def test_dag_runs_every_minute(scheduler_python):
+def test_dag_contains_expected_tasks(scheduler_python):
+    """Verify stream_to_minio defines upload_streams_to_minio and clean_data.
+
+    Steps:
+    1. Load the DAG with DagBag inside the scheduler container.
+    2. Print sorted task IDs.
+        Expected:
+    - Both upload_streams_to_minio and clean_data exist on the DAG.
+    """
+    output = scheduler_python(
+        "from airflow.models import DagBag; "
+        "dag = DagBag('/opt/airflow/dags', include_examples=False)"
+        ".get_dag('stream_to_minio'); "
+        "print(sorted(dag.task_ids))"
+    )
+    task_ids = set(json.loads(output.strip().splitlines()[-1].replace("'", '"')))
+    assert EXPECTED_TASKS <= task_ids
+
+
+def test_dag_runs_every_3_minutes(scheduler_python):
     """Verify the DAG is scheduled as a one-minute micro-batch.
-    
+
     Steps:
     1. Load the DAG with DagBag inside the scheduler container.
     2. Print schedule_interval.total_seconds().
-    Expected:
-    - The schedule interval is 60 seconds.
+        Expected:
+    - The schedule interval is 180 seconds.
     """
     output = scheduler_python(
         "from airflow.models import DagBag; "
@@ -53,4 +73,4 @@ def test_dag_runs_every_minute(scheduler_python):
         ".get_dag('stream_to_minio'); "
         "print(dag.schedule_interval.total_seconds())"
     )
-    assert float(output.strip().splitlines()[-1]) == 60.0
+    assert float(output.strip().splitlines()[-1]) == 180.0

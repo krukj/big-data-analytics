@@ -1,37 +1,52 @@
 """
-Unit tests for batch_layer/clean_stream_data.py :: StreamConsumer.data_cleaning:
-de-duplication and imputation of missing financial fields in stream messages.
+Unit tests for batch_layer/preprocessing.py :: DataCleaner:
+de-duplication and imputation of missing financial fields in batch DataFrames.
 """
 
 import math
+from typing import Any
 
 import pandas as pd
 import pytest
-from batch_layer.clean_stream_data import StreamConsumer
+from batch_layer.preprocessing import DataCleaner  # type: ignore
+from pyspark.sql import SparkSession
 
 OUTFLOW_TYPES = ["CASH_OUT", "PAYMENT", "TRANSFER"]
 FINANCIAL_COLUMNS = ["amount", "oldbalanceOrg", "newbalanceOrig"]
-NON_FINANCIAL_COLUMNS = [
-    "type",
-    "nameOrig",
-    "nameDest",
-    "oldbalanceDest",
-    "newbalanceDest",
-]
+
+
+@pytest.fixture(scope="session")
+def spark() -> SparkSession:
+    session = (
+        SparkSession.builder.master("local[1]")
+        .appName("pytest-data-cleaner")
+        .config("spark.ui.enabled", "false")
+        .getOrCreate()
+    )
+    yield session
+    session.stop()
+
+
+@pytest.fixture
+def cleaner(spark: SparkSession) -> DataCleaner:
+    instance = object.__new__(DataCleaner)
+    instance.spark = spark
+    instance.lookback_steps = 1
+    return instance
 
 
 def message(
-    typ="CASH_OUT",
-    amount=600.0,
-    old=1000.0,
-    new=400.0,
-    step=505,
-    orig="C1",
-    dest="C9",
-    **overrides,
-):
-    """One Kafka message as emitted by stream_generator (JSON dict, nulls as None)."""
-    payload = {
+    typ: str = "CASH_OUT",
+    amount: float | None = 600.0,
+    old: float | None = 1000.0,
+    new: float | None = 400.0,
+    step: int = 505,
+    orig: str = "C1",
+    dest: str = "C9",
+    **overrides: Any,
+) -> dict[str, Any]:
+    """One transaction record (JSON dict, nulls as None)."""
+    payload: dict[str, Any] = {
         "step": step,
         "type": typ,
         "amount": amount,
@@ -50,46 +65,39 @@ def message(
     return payload
 
 
-def is_missing(value):
+def is_missing(value: Any) -> bool:
     return value is None or (isinstance(value, float) and math.isnan(value))
 
 
 REFERENCE_ROW = message(orig="C_REF")
 
 
-@pytest.fixture
-def cleaner():
-    return StreamConsumer()
+def to_spark_df(spark: SparkSession, rows: list[dict[str, Any]]):
+    pdf = pd.DataFrame(rows)
+    return spark.createDataFrame(pdf)
 
 
-def clean(cleaner, rows):
-    return cleaner.data_cleaning(rows).reset_index(drop=True)
+def clean_tx(cleaner: DataCleaner, rows: list[dict[str, Any]]) -> pd.DataFrame:
+    sdf = to_spark_df(cleaner.spark, rows)
+    cleaned_sdf = cleaner.clean_transactions(sdf)
+    return cleaned_sdf.toPandas().reset_index(drop=True)
 
 
-def clean_one(cleaner, faulty_row):
+def clean_tx_one(cleaner: DataCleaner, faulty_row: dict[str, Any]) -> pd.Series:
     """
-    Clean ``faulty_row`` inside a batch that also holds a complete row and
-    return the cleaned faulty row. A realistic micro-batch mixes complete and
-    faulty messages; a batch in which a column is null in *every* row is a
-    separate case (see ``test_batch_with_fully_null_financial_column``).
+    Clean ``faulty_row`` inside a batch that also holds a complete reference row
+    and return the cleaned faulty row.
     """
-    out = clean(cleaner, [faulty_row, REFERENCE_ROW])
-    return out.set_index("nameOrig").loc[faulty_row["nameOrig"]]
+    out = clean_tx(cleaner, [faulty_row, REFERENCE_ROW])
+    matched = out[out["nameOrig"] == faulty_row["nameOrig"]]
+    assert len(matched) == 1
+    return matched.iloc[0]
 
 
-def test_exact_duplicates_are_removed(cleaner):
-    """Verify identical stream messages collapse to one row.
-    
-    Steps:
-    1. Build a batch with one message three times and a different one once.
-    2. Call StreamConsumer.data_cleaning.
-    Expected:
-    - Two rows remain, one per account (C1, C2).
-    - No duplicated row is left.
-    """
+def test_exact_duplicates_are_removed(cleaner: DataCleaner):
     first = message(orig="C1")
     second = message(orig="C2", amount=5.0, old=5.0, new=0.0)
-    out = clean(cleaner, [first, first, second, first])
+    out = clean_tx(cleaner, [first, first, second, first])
 
     assert len(out) == 2
     assert out.duplicated().sum() == 0
@@ -105,103 +113,59 @@ def test_exact_duplicates_are_removed(cleaner):
     ],
 )
 def test_missing_amount_is_absolute_balance_difference(
-    cleaner, typ, old, new, expected_amount
+    cleaner: DataCleaner, typ: str, old: float, new: float, expected_amount: float
 ):
-    """Verify a missing amount is imputed from the sender's balances.
-    
-    Steps:
-    1. Build a message with amount = null (CASH_OUT, CASH_IN, PAYMENT cases).
-    2. Clean it in a batch that also holds a complete reference row.
-    Expected:
-    - amount equals |oldbalanceOrg - newbalanceOrig| (600, 600 and 0).
-    """
-    row = clean_one(cleaner, message(typ=typ, amount=None, old=old, new=new))
+    row = clean_tx_one(cleaner, message(typ=typ, amount=None, old=old, new=new))
     assert row["amount"] == pytest.approx(expected_amount)
 
 
 @pytest.mark.parametrize("typ", OUTFLOW_TYPES)
-def test_missing_old_balance_for_outflow_is_new_plus_amount(cleaner, typ):
-    """Verify a missing old balance of an outflow transaction is imputed.
-    
-    Steps:
-    1. Build a CASH_OUT, PAYMENT or TRANSFER message (one case each) with oldbalanceOrg
-        = null.
-    2. Clean it in a batch that also holds a complete reference row.
-    Expected:
-    - oldbalanceOrg equals newbalanceOrig + amount (400 + 600 = 1000).
-    """
-    row = clean_one(cleaner, message(typ=typ, amount=600.0, old=None, new=400.0))
+def test_missing_old_balance_for_outflow_is_new_plus_amount(
+    cleaner: DataCleaner, typ: str
+):
+    row = clean_tx_one(cleaner, message(typ=typ, amount=600.0, old=None, new=400.0))
     assert row["oldbalanceOrg"] == pytest.approx(1000.0)
 
 
-def test_missing_old_balance_for_cash_in_is_new_minus_amount(cleaner):
-    """Verify a missing old balance of a CASH_IN transaction is imputed.
-    
-    Steps:
-    1. Build a CASH_IN message with oldbalanceOrg = null.
-    2. Clean it in a batch that also holds a complete reference row.
-    Expected:
-    - oldbalanceOrg equals newbalanceOrig - amount (1000 - 600 = 400).
-    """
-    row = clean_one(cleaner, message(typ="CASH_IN", amount=600.0, old=None, new=1000.0))
+def test_missing_old_balance_for_cash_in_is_new_minus_amount(cleaner: DataCleaner):
+    row = clean_tx_one(
+        cleaner, message(typ="CASH_IN", amount=600.0, old=None, new=1000.0)
+    )
     assert row["oldbalanceOrg"] == pytest.approx(400.0)
 
 
 @pytest.mark.parametrize("typ", OUTFLOW_TYPES)
-def test_missing_new_balance_for_outflow_is_old_minus_amount(cleaner, typ):
-    """Verify a missing new balance of an outflow transaction is imputed.
-    
-    Steps:
-    1. Build a CASH_OUT, PAYMENT or TRANSFER message (one case each) with newbalanceOrig
-        = null.
-    2. Clean it in a batch that also holds a complete reference row.
-    Expected:
-    - newbalanceOrig equals oldbalanceOrg - amount (1000 - 600 = 400).
-    """
-    row = clean_one(cleaner, message(typ=typ, amount=600.0, old=1000.0, new=None))
+def test_missing_new_balance_for_outflow_is_old_minus_amount(
+    cleaner: DataCleaner, typ: str
+):
+    row = clean_tx_one(cleaner, message(typ=typ, amount=600.0, old=1000.0, new=None))
     assert row["newbalanceOrig"] == pytest.approx(400.0)
 
 
-def test_missing_new_balance_for_cash_in_is_old_plus_amount(cleaner):
-    """Verify a missing new balance of a CASH_IN transaction is imputed.
-    
-    Steps:
-    1. Build a CASH_IN message with newbalanceOrig = null.
-    2. Clean it in a batch that also holds a complete reference row.
-    Expected:
-    - newbalanceOrig equals oldbalanceOrg + amount (400 + 600 = 1000).
-    """
-    row = clean_one(cleaner, message(typ="CASH_IN", amount=600.0, old=400.0, new=None))
+def test_missing_new_balance_for_cash_in_is_old_plus_amount(cleaner: DataCleaner):
+    row = clean_tx_one(
+        cleaner, message(typ="CASH_IN", amount=600.0, old=400.0, new=None)
+    )
     assert row["newbalanceOrig"] == pytest.approx(1000.0)
 
 
-def test_complete_rows_pass_through_unchanged(cleaner):
-    """Verify complete messages pass through cleaning unchanged.
-    
-    Steps:
-    1. Build two complete messages (CASH_OUT and CASH_IN).
-    2. Call data_cleaning.
-    Expected:
-    - Output values and row order equal the input (dtypes aside).
-    """
+def test_complete_rows_pass_through_unchanged(cleaner: DataCleaner):
     rows = [
         message(orig="C1"),
         message(typ="CASH_IN", amount=10.0, old=0.0, new=10.0, orig="C2"),
     ]
-    out = clean(cleaner, rows)
-    pd.testing.assert_frame_equal(out, pd.DataFrame(rows), check_dtype=False)
+    out = clean_tx(cleaner, rows)
+    expected = pd.DataFrame(rows)
+    out_sorted = out.sort_values("nameOrig").reset_index(drop=True)
+    expected_sorted = expected.sort_values("nameOrig").reset_index(drop=True)
+    pd.testing.assert_frame_equal(
+        out_sorted[expected_sorted.columns],
+        expected_sorted,
+        check_dtype=False,
+    )
 
 
-def test_login_events_are_only_deduplicated(cleaner):
-    """Verify login events are de-duplicated and otherwise left untouched.
-    
-    Steps:
-    1. Build a batch with the same login event twice.
-    2. Call data_cleaning.
-    Expected:
-    - One row remains.
-    - Its columns and values equal the input event.
-    """
+def test_login_events_are_only_deduplicated(cleaner: DataCleaner):
     login = {
         "event_id": "E0000001",
         "account_id": "C1",
@@ -216,7 +180,8 @@ def test_login_events_are_only_deduplicated(cleaner):
         "device_info": "iOS Device",
         "screen_resolution": "2208x1242",
     }
-    out = clean(cleaner, [login, login])
+    sdf = to_spark_df(cleaner.spark, [login, login])
+    out = cleaner.clean_logins(sdf).toPandas().reset_index(drop=True)
 
     assert len(out) == 1
     assert list(out.columns) == list(login.keys())
@@ -224,69 +189,46 @@ def test_login_events_are_only_deduplicated(cleaner):
 
 
 @pytest.mark.quality
-def test_no_residual_nulls_in_financial_columns_after_single_fault(cleaner):
-    """Verify no null remains in financial columns after single-field faults.
-    
-    Steps:
-    1. Build 12 messages: amount, oldbalanceOrg and newbalanceOrig blanked once per type
-        (CASH_OUT, PAYMENT, TRANSFER, CASH_IN).
-    2. Call data_cleaning.
-    Expected:
-    - All 12 rows are kept.
-    - The three financial columns contain no null.
-    """
+def test_no_residual_nulls_in_financial_columns_after_single_fault(
+    cleaner: DataCleaner,
+):
     rows = [
-        message(typ=typ, **{column: None})
-        for column in FINANCIAL_COLUMNS
+        message(typ=typ, orig=f"C_{col}_{typ}", **{col: None})
+        for col in FINANCIAL_COLUMNS
         for typ in OUTFLOW_TYPES + ["CASH_IN"]
     ]
-    out = clean(cleaner, rows)
+    out = clean_tx(cleaner, rows)
 
     assert len(out) == len(rows)
     assert out[FINANCIAL_COLUMNS].isna().sum().sum() == 0
 
 
 @pytest.mark.quality
-def test_imputed_rows_satisfy_balance_arithmetic(cleaner):
-    """Verify imputed rows satisfy the balance equation.
-    
-    Steps:
-    1. Build six messages with one blanked financial field each (outflow types and
-        CASH_IN).
-    2. Call data_cleaning and compute old + sign * amount - new, with sign +1 for
-        CASH_IN and -1 otherwise.
-    Expected:
-    - The residual is 0 for every row.
-    """
+def test_imputed_rows_satisfy_balance_arithmetic(cleaner: DataCleaner):
     rows = [
-        message(typ="CASH_OUT", amount=None, old=1000.0, new=400.0),
-        message(typ="TRANSFER", amount=600.0, old=None, new=400.0),
-        message(typ="PAYMENT", amount=600.0, old=1000.0, new=None),
-        message(typ="CASH_IN", amount=None, old=400.0, new=1000.0),
-        message(typ="CASH_IN", amount=600.0, old=None, new=1000.0),
-        message(typ="CASH_IN", amount=600.0, old=400.0, new=None),
+        message(typ="CASH_OUT", amount=None, old=1000.0, new=400.0, orig="C1"),
+        message(typ="TRANSFER", amount=600.0, old=None, new=400.0, orig="C2"),
+        message(typ="PAYMENT", amount=600.0, old=1000.0, new=None, orig="C3"),
+        message(typ="CASH_IN", amount=None, old=400.0, new=1000.0, orig="C4"),
+        message(typ="CASH_IN", amount=600.0, old=None, new=1000.0, orig="C5"),
+        message(typ="CASH_IN", amount=600.0, old=400.0, new=None, orig="C6"),
     ]
-    out = clean(cleaner, rows)
+    out = clean_tx(cleaner, rows)
     sign = out["type"].map(lambda typ: 1 if typ == "CASH_IN" else -1)
     residual = out["oldbalanceOrg"] + sign * out["amount"] - out["newbalanceOrig"]
     assert residual.abs().max() == pytest.approx(0.0)
 
 
 @pytest.mark.parametrize("column", FINANCIAL_COLUMNS)
-def test_batch_with_fully_null_financial_column_is_cleaned(cleaner, column):
-    """Verify cleaning works when a financial column is null in every row.
-    
-    Steps:
-    1. Build two messages with the same financial column blanked (amount, oldbalanceOrg
-        and newbalanceOrig cases).
-    2. Call data_cleaning.
-    Expected:
-    - Both rows are kept.
-    - The column contains no null after cleaning.
-    """
-    out = clean(
+def test_batch_with_fully_null_financial_column_is_cleaned(
+    cleaner: DataCleaner, column: str
+):
+    out = clean_tx(
         cleaner,
-        [message(orig="C1", **{column: None}), message(orig="C2", **{column: None})],
+        [
+            message(orig="C1", **{column: None}),
+            message(orig="C2", **{column: None}),
+        ],
     )
     assert len(out) == 2
     assert out[column].notna().all()

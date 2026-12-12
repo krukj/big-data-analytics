@@ -10,6 +10,7 @@ requires-python = ">=3.13"
 dependencies = [
     "apache-airflow==3.3.2",
     "boto3>=1.43.118",
+    "cassandra-driver>=3.30.1",
     "confluent-kafka>=2.16.0",
     "pandas>=3.0.6",
     "pyarrow>=26.0.0",

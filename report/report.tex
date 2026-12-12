@@ -744,8 +744,8 @@ Currently used tools include:
     \item Apache Kafka -- producer and consumer are implemented as fields in classes \texttt{StreamProducer} and \texttt{StreamConsumer}, the former class produces messages (streams) to two topics, the latter consumes cleaned streams;
     \item Silo -- historical data and cleaned stream data are stored in Silo buckets;
     \item Apache Airflow -- orchestrates uploading cleaned streams to Silo;
-    \item Apache Cassandra -- 
-    \item Apache Spark -- used for feature engineering applied to historical data 
+    \item Apache Cassandra -- low-latency, NoSQL database in serving layer that allows to read aggregated data;
+    \item Apache Spark -- used for feature engineering applied to historical data .
 \end{itemize}
 \subsection{Data flows}
 

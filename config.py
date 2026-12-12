@@ -39,6 +39,7 @@ BUCKET_NAMES = [
     "clean-transactions-data",
     "clean-logins-data",
     "processed-data",
+    "checkpoints",
 ]
 
 SPLIT_STEP = 500

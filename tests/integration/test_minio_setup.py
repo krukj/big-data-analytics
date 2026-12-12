@@ -13,20 +13,22 @@ pytestmark = pytest.mark.integration
 
 EXPECTED_BUCKETS = {
     "historical-data",
+    "raw-transactions-data",
+    "raw-logins-data",
     "clean-transactions-data",
     "clean-logins-data",
     "processed-data",
+    "checkpoints",
 }
 
 
 def test_required_buckets_exist(s3):
     """Verify run_minio.py created every bucket the pipelines write to.
-    
+
     Steps:
     1. List the MinIO buckets with boto3.
-    Expected:
-    - historical-data, clean-transactions-data, clean-logins-data and processed-data
-        exist.
+        Expected:
+    - All raw, clean, historical, processed and checkpoints buckets exist.
     """
     names = {bucket["Name"] for bucket in s3.list_buckets()["Buckets"]}
     assert EXPECTED_BUCKETS <= names
@@ -34,11 +36,11 @@ def test_required_buckets_exist(s3):
 
 def test_historical_dataset_is_uploaded(s3):
     """Verify the historical PaySim parquet is uploaded to MinIO.
-    
+
     Steps:
     1. Request the metadata (head_object) of paysim/historical_paysim.parquet in the
-        historical-data bucket.
-    Expected:
+            historical-data bucket.
+        Expected:
     - The object exists.
     - Its size is greater than 0 bytes.
     """

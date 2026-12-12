@@ -6,6 +6,7 @@ batch/stream split of PaySim and generation of synthetic login events.
 import numpy as np
 import pandas as pd
 import pytest
+
 from generator import prepare_data
 from generator.prepare_data import (
     DEVICE_COLUMNS,
@@ -40,7 +41,7 @@ LOGIN_EVENT_COLUMNS = [
 class TestPreparePaysim:
     def test_split_is_exhaustive_and_disjoint(self, paysim_df):
         """Verify the batch/stream split loses and duplicates no PaySim row.
-        
+
         Steps:
         1. Take the 12-row PaySim fixture with steps on both sides of step 500.
         2. Call prepare_paysim(paysim_df, 500).
@@ -57,7 +58,7 @@ class TestPreparePaysim:
 
     def test_split_step_itself_belongs_to_batch(self, paysim_df):
         """Verify the boundary step 500 is assigned to the historical batch.
-        
+
         Steps:
         1. Call prepare_paysim(paysim_df, 500); the fixture has a row at step 500.
         2. Collect the distinct step values of both outputs.
@@ -70,7 +71,7 @@ class TestPreparePaysim:
 
     def test_event_time_is_derived_from_step(self, paysim_df):
         """Verify the added time attributes are consistent with the PaySim step.
-        
+
         Steps:
         1. Call prepare_paysim(paysim_df, 500).
         2. Compare event_time and second_offset with step in both outputs.
@@ -86,7 +87,7 @@ class TestPreparePaysim:
 
     def test_input_frame_is_not_mutated(self, paysim_df):
         """Verify prepare_paysim leaves the caller's DataFrame unchanged.
-        
+
         Steps:
         1. Copy the PaySim fixture.
         2. Call prepare_paysim on the original frame.
@@ -102,7 +103,7 @@ class TestPreparePaysim:
     )
     def test_split_step_boundaries(self, paysim_df, split_step, expected_batch_rows):
         """Verify the split at extreme and intermediate split steps.
-        
+
         Steps:
         1. Call prepare_paysim with split_step 0, 499 and 743 (one case each).
         2. Count the rows of batch and stream.
@@ -118,7 +119,7 @@ class TestPreparePaysim:
 class TestSelectAccounts:
     def test_first_step_and_count_per_account(self, paysim_df):
         """Verify select_accounts aggregates the stream per sending account.
-        
+
         Steps:
         1. Split the fixture at step 500 and pass the stream to select_accounts.
         2. Read the rows of accounts C_B and C_D.
@@ -140,7 +141,7 @@ class TestSelectAccounts:
 
     def test_subsample_returns_requested_number_of_accounts(self, paysim_df):
         """Verify n_accounts limits the selection to that many existing senders.
-        
+
         Steps:
         1. Split the fixture at step 500.
         2. Call select_accounts(stream, n_accounts=3).
@@ -157,7 +158,7 @@ class TestSelectAccounts:
 class TestSampleDeviceProfiles:
     def test_each_account_gets_one_complete_known_profile(self, identity_df, paysim_df):
         """Verify every account receives one complete IEEE-CIS device profile.
-        
+
         Steps:
         1. Select all stream accounts of the PaySim fixture.
         2. Call sample_device_profiles with the identity fixture, which mixes complete
@@ -179,7 +180,7 @@ class TestSampleDeviceProfiles:
 
     def test_device_ids_are_unique_and_sequential(self, identity_df, paysim_df):
         """Verify device identifiers are unique and sequential.
-        
+
         Steps:
         1. Call sample_device_profiles for all stream accounts of the fixture.
         Expected:
@@ -192,7 +193,7 @@ class TestSampleDeviceProfiles:
     @pytest.mark.quality
     def test_device_type_shares_follow_reference_distribution(self, identity_df):
         """Verify sampled device types follow the reference distribution.
-        
+
         Steps:
         1. Build 5000 synthetic accounts.
         2. Call sample_device_profiles with the identity fixture (non-null DeviceType:
@@ -217,7 +218,7 @@ class TestSampleDeviceProfiles:
 
     def test_raises_when_no_complete_profile_exists(self):
         """Verify identity data without any complete profile is rejected.
-        
+
         Steps:
         1. Build identity data whose only row has null device columns.
         2. Call sample_device_profiles for one account.
@@ -241,7 +242,7 @@ class TestSampleDeviceProfiles:
 class TestAssignLoginScenarios:
     def test_values_come_from_documented_domains(self):
         """Verify activity patterns and login scenarios take documented values.
-        
+
         Steps:
         1. Call assign_login_scenarios for 100 accounts.
         Expected:
@@ -290,7 +291,7 @@ class TestGenerateLoginEvents:
 
     def test_output_schema(self, events):
         """Verify the schema and identifiers of generated login events.
-        
+
         Steps:
         1. Call generate_login_events(accounts_with_devices, 500).
         Expected:
@@ -304,7 +305,7 @@ class TestGenerateLoginEvents:
 
     def test_accounts_starting_at_or_before_split_plus_one_are_skipped(self, events):
         """Verify accounts without a pre-transaction window get no login events.
-        
+
         Steps:
         1. Generate events for the fixture, which holds accounts with first transaction
             step 501 (C_SKIP_501) and 502 (C_EDGE_502).
@@ -317,7 +318,7 @@ class TestGenerateLoginEvents:
 
     def test_event_sequence_matches_login_scenario(self, events, accounts_with_devices):
         """Verify each account's event types follow its login scenario.
-        
+
         Steps:
         1. Generate events for the fixture (one account per scenario).
         2. Order the events of each eligible account by event_time.
@@ -344,7 +345,7 @@ class TestGenerateLoginEvents:
         self, events, accounts_with_devices
     ):
         """Verify login events fall between the split and the first transaction.
-        
+
         Steps:
         1. Generate events for the fixture.
         2. Compute each account's transaction start as (first_transaction_step - 1) *
@@ -367,7 +368,7 @@ class TestGenerateLoginEvents:
         self, events, accounts_with_devices
     ):
         """Verify SHORT_ACTIVITY events stay within six hours of the transaction.
-        
+
         Steps:
         1. Generate events for the fixture.
         2. Keep the events of SHORT_ACTIVITY accounts.
@@ -390,7 +391,7 @@ class TestGenerateLoginEvents:
 
     def test_gaps_between_events_respect_scenario_limits(self, events):
         """Verify gaps between consecutive events respect the scenario limits.
-        
+
         Steps:
         1. Generate events for the fixture.
         2. Compute the gaps between consecutive events of each scenario account.
@@ -414,7 +415,7 @@ class TestGenerateLoginEvents:
     @pytest.mark.quality
     def test_step_and_second_offset_are_consistent_with_event_time(self, events):
         """Verify step and second_offset are consistent with event_time.
-        
+
         Steps:
         1. Generate events for the fixture.
         2. Recompute step and second_offset from event_time.
@@ -427,7 +428,7 @@ class TestGenerateLoginEvents:
 
     def test_device_profile_is_copied_and_renamed(self, events, accounts_with_devices):
         """Verify events carry the account's device profile under the new names.
-        
+
         Steps:
         1. Generate events for the fixture.
         2. Compare each event with the row of its account.
@@ -452,7 +453,7 @@ class TestGenerateLoginEvents:
 
     def test_output_is_sorted_by_event_time(self, events):
         """Verify login events are returned in chronological order.
-        
+
         Steps:
         1. Generate events for the fixture.
         Expected:
@@ -462,7 +463,7 @@ class TestGenerateLoginEvents:
 
     def test_account_with_one_hour_window_uses_that_hour(self, events):
         """Verify an account with a one-hour window gets its events in that hour.
-        
+
         Steps:
         1. Generate events for the fixture.
         2. Select the events of C_EDGE_502 (MULTIPLE_LOGINS, first step 502).
@@ -479,7 +480,7 @@ def test_save_data_writes_three_parquet_files(
     tmp_path, monkeypatch, paysim_df, accounts_with_devices
 ):
     """Verify save_data writes the three parquet outputs with all rows.
-    
+
     Steps:
     1. Redirect PROCESSED_DIR and RAW_STREAM_DIR to a temporary directory.
     2. Build batch, stream and login events and call save_data.
@@ -517,7 +518,7 @@ def _run_generation(paysim_df, identity_df):
 @pytest.mark.quality
 def test_generation_is_deterministic_under_project_seed(paysim_df, identity_df):
     """Verify login-event generation is reproducible under the project seed.
-    
+
     Steps:
     1. Seed NumPy with RANDOM_SEED and run split, account selection, device sampling,
         scenario assignment and event generation.

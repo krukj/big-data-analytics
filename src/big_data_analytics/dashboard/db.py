@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Mapping
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pandas as pd
 from cassandra.cluster import Cluster, Session
@@ -16,7 +16,9 @@ from cassandra.query import ValueSequence, dict_factory
 from big_data_analytics.dashboard import config
 
 
-def connect(host: str = config.CASSANDRA_HOST, port: int = config.CASSANDRA_PORT) -> Session:
+def connect(
+    host: str = config.CASSANDRA_HOST, port: int = config.CASSANDRA_PORT
+) -> Session:
     """Open a session on the fraud_detection keyspace."""
     from cassandra.io.asyncioreactor import AsyncioConnection
 
@@ -28,11 +30,15 @@ def connect(host: str = config.CASSANDRA_HOST, port: int = config.CASSANDRA_PORT
 
 def _frame(rows) -> pd.DataFrame:
     return pd.DataFrame(
-        [{k: dict(v) if isinstance(v, Mapping) else v for k, v in row.items()} for row in rows]
+        [
+            {k: dict(v) if isinstance(v, Mapping) else v for k, v in row.items()}
+            for row in rows
+        ]
     )
 
 
 # real-time views
+
 
 def stream_steps(session: Session) -> list[int]:
     """All steps that have scored transactions, ascending.
@@ -100,7 +106,7 @@ def record_decision(
         "WHERE step = %s AND anomaly_score = %s AND tx_id = %s IF status = %s",
         (
             status,
-            datetime.now(timezone.utc),
+            datetime.now(UTC),
             analyst,
             step,
             anomaly_score,
@@ -133,11 +139,13 @@ def recipient_profile(session: Session, name_dest: str) -> dict | None:
 
 # batch views
 
+
 def transaction_stats(session: Session, days: list[int]) -> pd.DataFrame:
     if not days:
         return pd.DataFrame()
     rows = session.execute(
-        "SELECT * FROM transaction_stats_by_step WHERE day IN %s", (ValueSequence(days),)
+        "SELECT * FROM transaction_stats_by_step WHERE day IN %s",
+        (ValueSequence(days),),
     )
     return _frame(rows)
 
