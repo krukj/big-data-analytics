@@ -4,10 +4,20 @@ import streamlit as st
 
 from big_data_analytics.dashboard import config, db, logic, ui
 
-ui.page_header("Live monitor", "Scored transactions and anomalies as each step of the stream arrives.")
+ui.page_header(
+    "Live monitor",
+    "Scored transactions and anomalies as each step of the stream arrives.",
+)
 
 with ui.filter_row("live"):
-    window = st.slider("Window (steps)", 6, 72, config.DEFAULT_LOOKBACK_STEPS, key="live_window", width=300)
+    window = st.slider(
+        "Window (steps)",
+        6,
+        72,
+        config.DEFAULT_LOOKBACK_STEPS,
+        key="live_window",
+        width=300,
+    )
 
 
 @st.fragment(run_every=f"{config.REFRESH_SECONDS}s")
@@ -27,7 +37,12 @@ def live() -> None:
 
     ui.stat_strip(
         [
-            ui.stat("Current step", int(current["step"]), note="One step is one simulated hour", kind="hero"),
+            ui.stat(
+                "Current step",
+                int(current["step"]),
+                note="One step is one simulated hour",
+                kind="hero",
+            ),
             ui.stat(
                 "Transactions",
                 f"{int(current['transactions']):,}",
@@ -39,7 +54,11 @@ def live() -> None:
                 delta=int(current["anomalies"] - previous["anomalies"]),
                 delta_bad_when_up=True,
             ),
-            ui.stat("Anomaly rate", f"{current['anomaly_rate']:.2%}", note="Anomalies over transactions in this step"),
+            ui.stat(
+                "Anomaly rate",
+                f"{current['anomaly_rate']:.2%}",
+                note="Anomalies over transactions in this step",
+            ),
         ]
     )
 
@@ -50,12 +69,26 @@ def live() -> None:
         ui.chart(st, ui.line(series, "step", "anomalies", "Anomalies per step"))
 
     tx = db.transactions(s, int(current["step"]), limit=200)
-    ui.section("Latest transactions", f"Step {int(current['step'])}, sorted by anomaly score, highest first.")
+    ui.section(
+        "Latest transactions",
+        f"Step {int(current['step'])}, sorted by anomaly score, highest first.",
+    )
     if tx.empty:
         st.caption("No transactions in the current step yet.")
         return
     tx = tx.sort_values("anomaly_score", ascending=False)
-    table = tx[["type", "amount", "name_orig", "name_dest", "anomaly_score", "is_anomaly", "is_late", "model_version"]]
+    table = tx[
+        [
+            "type",
+            "amount",
+            "name_orig",
+            "name_dest",
+            "anomaly_score",
+            "is_anomaly",
+            "is_late",
+            "model_version",
+        ]
+    ]
     st.dataframe(
         table.assign(
             type=table["type"].map(ui.type_label),
@@ -69,9 +102,15 @@ def live() -> None:
             "amount": st.column_config.NumberColumn("Amount", format="%.2f"),
             "name_orig": st.column_config.TextColumn("Sender"),
             "name_dest": st.column_config.TextColumn("Recipient"),
-            "anomaly_score": st.column_config.ProgressColumn("Score", min_value=0.0, max_value=1.0, format="%.3f"),
-            "is_anomaly": ui.label_column("Anomaly", {"anomaly": "Anomaly"}, [ui.theme.LABEL_ORANGE], width=110),
-            "is_late": ui.label_column("Late", {"late": "Late arrival"}, [ui.theme.LABEL_NEUTRAL], width=110),
+            "anomaly_score": st.column_config.ProgressColumn(
+                "Score", min_value=0.0, max_value=1.0, format="%.3f"
+            ),
+            "is_anomaly": ui.label_column(
+                "Anomaly", {"anomaly": "Anomaly"}, [ui.theme.LABEL_ORANGE], width=110
+            ),
+            "is_late": ui.label_column(
+                "Late", {"late": "Late arrival"}, [ui.theme.LABEL_NEUTRAL], width=110
+            ),
             "model_version": st.column_config.TextColumn("Model"),
         },
     )

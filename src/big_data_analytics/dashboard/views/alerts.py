@@ -6,21 +6,39 @@ import streamlit as st
 
 from big_data_analytics.dashboard import config, db, logic, ui
 
-ui.page_header("Alert queue", "Review each alert with its context, then confirm fraud or release it.")
+ui.page_header(
+    "Alert queue",
+    "Review each alert with its context, then confirm fraud or release it.",
+)
 
 with ui.filter_row("alerts"):
-    window = st.slider("Look-back (steps)", 1, 72, config.DEFAULT_LOOKBACK_STEPS, key="alert_window", width=300)
+    window = st.slider(
+        "Look-back (steps)",
+        1,
+        72,
+        config.DEFAULT_LOOKBACK_STEPS,
+        key="alert_window",
+        width=300,
+    )
     capacity = st.number_input(
-        "Analyst capacity (alerts per step)", 1, 500, config.DEFAULT_ANALYST_CAPACITY, key="capacity", width=230
+        "Analyst capacity (alerts per step)",
+        1,
+        500,
+        config.DEFAULT_ANALYST_CAPACITY,
+        key="capacity",
+        width=230,
     )
     analyst = st.text_input(
-        "Analyst", value=st.session_state.get("analyst", "analyst-1"), key="analyst", width=200
+        "Analyst",
+        value=st.session_state.get("analyst", "analyst-1"),
+        key="analyst",
+        width=200,
     )
     show_all = st.toggle("Include decided alerts", value=False)
 
 
-#the queue table is not auto-refreshed: a refresh would reorder rows under the analyst's selection.
-#small fragment only reports new alerts
+# the queue table is not auto-refreshed: a refresh would reorder rows under the analyst's selection.
+# small fragment only reports new alerts
 @st.fragment(run_every=f"{config.REFRESH_SECONDS}s")
 def new_alert_banner(loaded_latest: int | None) -> None:
     steps = ui.last_steps(1)
@@ -52,7 +70,9 @@ ui.stat_strip(
         ),
         ui.stat(
             "Confirmed share",
-            "–" if decisions["confirmed_share"] is None else f"{decisions['confirmed_share']:.0%}",
+            "–"
+            if decisions["confirmed_share"] is None
+            else f"{decisions['confirmed_share']:.0%}",
             note="Analyst-confirmed precision over decided alerts",
         ),
     ],
@@ -64,21 +84,35 @@ if queue.empty:
     st.success("No pending alerts in the window.")
     st.stop()
 
-columns = ["step", "anomaly_score", "rank_in_step", "within_capacity", "type", "amount", "name_orig", "name_dest", "status"]
-#display copy only: row order is unchanged, so selected positions still index `queue`
-table = queue[columns].assign(type=queue["type"].map(ui.type_label), status=ui.as_labels(queue["status"]))
+columns = [
+    "step",
+    "anomaly_score",
+    "rank_in_step",
+    "within_capacity",
+    "type",
+    "amount",
+    "name_orig",
+    "name_dest",
+    "status",
+]
+# display copy only: row order is unchanged, so selected positions still index `queue`
+table = queue[columns].assign(
+    type=queue["type"].map(ui.type_label), status=ui.as_labels(queue["status"])
+)
 event = st.dataframe(
     table,
     hide_index=True,
     width="stretch",
     on_select="rerun",
     selection_mode="single-row",
-    #new key after each decision clears the selection, so the next row is
-    #never shown under the previous one's context by accident.
+    # new key after each decision clears the selection, so the next row is
+    # never shown under the previous one's context by accident.
     key=f"queue_table_{st.session_state.get('queue_version', 0)}",
     column_config={
         "step": st.column_config.NumberColumn("Step"),
-        "anomaly_score": st.column_config.ProgressColumn("Score", min_value=0.0, max_value=1.0, format="%.3f"),
+        "anomaly_score": st.column_config.ProgressColumn(
+            "Score", min_value=0.0, max_value=1.0, format="%.3f"
+        ),
         "rank_in_step": st.column_config.NumberColumn("Rank"),
         "within_capacity": st.column_config.CheckboxColumn("In capacity"),
         "type": st.column_config.TextColumn("Type"),
@@ -108,10 +142,10 @@ with ui.panel("case"):
         f'<span class="fm-acct"><small>Recipient</small>{escape(str(alert["name_dest"]))}</span>'
         "</div></div>"
         '<dl class="fm-facts">'
-        f'<dt>Anomaly score</dt><dd>{score:.4f}'
+        f"<dt>Anomaly score</dt><dd>{score:.4f}"
         f'<span class="fm-meter"><i style="width:{min(max(score, 0.0), 1.0):.1%}"></i></span></dd>'
-        f'<dt>Step</dt><dd>{alert["step"]}</dd>'
-        f'<dt>Model</dt><dd>{escape(str(alert["model_version"]))}</dd>'
+        f"<dt>Step</dt><dd>{alert['step']}</dd>"
+        f"<dt>Model</dt><dd>{escape(str(alert['model_version']))}</dd>"
         "</dl></div>"
         '<div class="fm-rule"></div>'
     )
@@ -121,7 +155,12 @@ with ui.panel("case"):
 
     with left:
         ui.subheading("Sender", "logins in the previous 24 h")
-        logins = db.login_events(s, alert["name_orig"], int(alert["event_time"]), config.LOGIN_CONTEXT_SECONDS)
+        logins = db.login_events(
+            s,
+            alert["name_orig"],
+            int(alert["event_time"]),
+            config.LOGIN_CONTEXT_SECONDS,
+        )
         ls = logic.login_summary(logins, int(alert["event_time"]))
         ui.stat_strip(
             [
@@ -129,14 +168,23 @@ with ui.panel("case"):
                 ui.stat("Devices", ls["devices"]),
                 ui.stat(
                     "Min since last login",
-                    "–" if ls["minutes_since_last_success"] is None else ls["minutes_since_last_success"],
+                    "–"
+                    if ls["minutes_since_last_success"] is None
+                    else ls["minutes_since_last_success"],
                 ),
             ],
             compact=True,
         )
         if not logins.empty:
             login_table = logins.sort_values("event_time", ascending=False)[
-                ["event_time", "event_type", "device_id", "device_type", "operating_system", "browser"]
+                [
+                    "event_time",
+                    "event_type",
+                    "device_id",
+                    "device_type",
+                    "operating_system",
+                    "browser",
+                ]
             ]
             st.dataframe(
                 login_table.assign(event_type=ui.as_labels(login_table["event_type"])),
@@ -144,7 +192,12 @@ with ui.panel("case"):
                 width="stretch",
                 column_config={
                     "event_time": st.column_config.NumberColumn("Event time"),
-                    "event_type": ui.label_column("Event", ui.EVENT_LABELS, [ui.theme.LABEL_NEUTRAL, ui.theme.LABEL_RED], width=120),
+                    "event_type": ui.label_column(
+                        "Event",
+                        ui.EVENT_LABELS,
+                        [ui.theme.LABEL_NEUTRAL, ui.theme.LABEL_RED],
+                        width=120,
+                    ),
                     "device_id": st.column_config.TextColumn("Device"),
                     "device_type": st.column_config.TextColumn("Device type"),
                     "operating_system": st.column_config.TextColumn("Operating system"),
@@ -172,7 +225,9 @@ with ui.panel("case"):
             )
 
     if alert["status"] != config.PENDING:
-        ui.note(f"Decided: {ui.status_label(alert['status'])} by {alert.get('decided_by')} at {alert.get('decided_at')}.")
+        ui.note(
+            f"Decided: {ui.status_label(alert['status'])} by {alert.get('decided_by')} at {alert.get('decided_at')}."
+        )
         st.stop()
 
     def decide(status: str) -> None:
@@ -185,16 +240,27 @@ with ui.panel("case"):
             analyst,
         )
         if applied:
-            st.session_state["last_decision"] = f"{status} recorded for {alert['tx_id']}."
+            st.session_state["last_decision"] = (
+                f"{status} recorded for {alert['tx_id']}."
+            )
         else:
-            st.session_state["last_decision"] = f"Not recorded: alert is already {current}."
+            st.session_state["last_decision"] = (
+                f"Not recorded: alert is already {current}."
+            )
         st.session_state["queue_version"] = st.session_state.get("queue_version", 0) + 1
         st.cache_data.clear()
 
     st.html('<div class="fm-rule"></div>')
     with st.container(horizontal=True, vertical_alignment="center", key="decision"):
-        st.button("Confirm fraud and freeze", type="primary", on_click=decide, args=(config.CONFIRMED,))
-        st.button("False positive, release", on_click=decide, args=(config.FALSE_POSITIVE,))
+        st.button(
+            "Confirm fraud and freeze",
+            type="primary",
+            on_click=decide,
+            args=(config.CONFIRMED,),
+        )
+        st.button(
+            "False positive, release", on_click=decide, args=(config.FALSE_POSITIVE,)
+        )
         st.caption(f"Recorded as {analyst}.")
 
 if msg := st.session_state.pop("last_decision", None):
