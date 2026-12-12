@@ -348,6 +348,7 @@ source = { editable = "." }
 dependencies = [
     { name = "apache-airflow" },
     { name = "boto3" },
+    { name = "cassandra-driver" },
     { name = "confluent-kafka" },
     { name = "pandas" },
     { name = "pyarrow" },
@@ -368,6 +369,7 @@ dev = [
 requires-dist = [
     { name = "apache-airflow", specifier = "==3.3.2" },
     { name = "boto3", specifier = ">=1.43.118" },
+    { name = "cassandra-driver", specifier = ">=3.30.1" },
     { name = "confluent-kafka", specifier = ">=2.16.0" },
     { name = "pandas", specifier = ">=3.0.6" },
     { name = "pyarrow", specifier = ">=26.0.0" },

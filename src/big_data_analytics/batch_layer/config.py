@@ -41,10 +41,12 @@ BUCKET_NAMES = [
     "clean-transactions-data",
     "clean-logins-data",
     "processed-data",
+    "checkpoints",
 ]
 SPARK_CONFIG = (
-    "org.apache.spark:spark-sql-kafka-0-10_2.12:3.4.0,"
-    "org.apache.hadoop:hadoop-aws:3.3.4"
+    "org.apache.spark:spark-sql-kafka-0-10_2.12:3.4.4,"
+    "org.apache.hadoop:hadoop-aws:3.3.4,"
+    "com.amazonaws:aws-java-sdk-bundle:1.12.262"
 )
 
 TRANSACTIONS_SCHEMA = StructType(

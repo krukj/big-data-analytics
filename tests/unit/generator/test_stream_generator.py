@@ -1,5 +1,5 @@
 """
-Unit tests for generator/stream_generator.py :: StreamProducer:
+Unit tests for generator/stream_producer.py :: StreamProducer:
 step-wise replay of the PaySim stream with controlled fault injection.
 """
 
@@ -9,8 +9,9 @@ import random
 import pandas as pd
 import pytest
 from confluent_kafka import Producer
-from generator import stream_generator
-from generator.stream_generator import COLS, StreamProducer
+
+from generator import stream_producer
+from generator.stream_producer import COLS, StreamProducer
 
 TRANSACTION_TOPIC = "raw-transactions"
 LOGIN_TOPIC = "raw-logins"
@@ -91,7 +92,7 @@ def two_steps():
 
 def test_check_data_path_accepts_only_parquet(tmp_path):
     """Verify stream inputs are accepted only as parquet paths.
-    
+
     Steps:
     1. Call StreamProducer._check_data_path with a path ending in x.parquet.
     2. Call it with a path ending in x.csv.
@@ -109,7 +110,7 @@ def test_check_data_path_accepts_only_parquet(tmp_path):
 
 def test_take_next_stream_filters_current_step(two_steps):
     """Verify only rows of the current simulation step are selected.
-    
+
     Steps:
     1. Build a producer at step 502 over rows of steps 501 and 502.
     2. Call _take_next_stream.
@@ -126,7 +127,7 @@ def test_take_next_stream_filters_current_step(two_steps):
 @pytest.mark.quality
 def test_data_corruption_conserves_rows_and_stores_delayed_ones():
     """Verify fault injection neither loses nor invents transactions.
-    
+
     Steps:
     1. Seed random with 0 and build 20 000 transactions of one step.
     2. Call _data_corruption and read the rows stored as delayed.
@@ -158,7 +159,7 @@ def test_data_corruption_conserves_rows_and_stores_delayed_ones():
 @pytest.mark.quality
 def test_fault_rates_match_documented_values():
     """Verify injected fault rates match the documented values.
-    
+
     Steps:
     1. Seed random with 1 and corrupt 20 000 transactions of one step.
     2. Count rows with a blanked field, duplicated rows and delayed rows.
@@ -187,7 +188,7 @@ def test_fault_rates_match_documented_values():
 
 def test_produce_replays_every_row_once_in_step_order(monkeypatch, two_steps):
     """Verify a fault-free replay sends every row once, in step order.
-    
+
     Steps:
     1. Disable faults by patching random.random to return 1.0.
     2. Run produce() over 3 rows of step 501, 2 rows of step 502 and 1 login.
@@ -197,7 +198,7 @@ def test_produce_replays_every_row_once_in_step_order(monkeypatch, two_steps):
     - Messages carry all input columns.
     - The replay stops at the empty step 503.
     """
-    monkeypatch.setattr(stream_generator.random, "random", ScriptedRandom([]))
+    monkeypatch.setattr(stream_producer.random, "random", ScriptedRandom([]))
     df, logins = two_steps
     producer = make_producer(df, logins)
     producer.produce()
@@ -215,7 +216,7 @@ def test_produce_replays_every_row_once_in_step_order(monkeypatch, two_steps):
 
 def test_delayed_row_is_re_emitted_in_the_following_step(monkeypatch, two_steps):
     """Verify a delayed transaction is re-emitted in the following step.
-    
+
     Steps:
     1. Script random.random so that only the first row of step 501 is delayed.
     2. Run produce() over steps 501 and 502.
@@ -225,7 +226,7 @@ def test_delayed_row_is_re_emitted_in_the_following_step(monkeypatch, two_steps)
     """
     # first row of step 501: not blanked, not duplicated, delayed
     monkeypatch.setattr(
-        stream_generator.random, "random", ScriptedRandom([0.5, 0.5, 0.001])
+        stream_producer.random, "random", ScriptedRandom([0.5, 0.5, 0.001])
     )
     df, logins = two_steps
     producer = make_producer(df, logins)

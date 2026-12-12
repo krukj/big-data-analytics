@@ -7,7 +7,7 @@
 - `train_identity.csv`
 2. From the main directory run:
 ```bash
-PYTHONPATH=. uv run generator/prepare_data.py
+uv run python -m generator.prepare_data
 ```
 or for Windows PowerShell:
 ```bash
