@@ -21,18 +21,26 @@ with DAG(
 
     @task
     def upload_streams_to_minio():
-        from batch_layer.stream_consumer import consume  # type: ignore
+        from big_data_analytics.batch_layer.stream_consumer import consume
 
         consume()
 
     @task
     def clean_data():
-        from batch_layer.preprocessing import DataCleaner  # type: ignore
+        from big_data_analytics.batch_layer.preprocessing import DataCleaner
 
         data_cleaner = DataCleaner()
         data_cleaner.run()
 
+    @task
+    def aggregate():
+        from big_data_analytics.batch_layer.aggregations import DataAggregator
+
+        agg = DataAggregator()
+        agg.run()
+
     upload_task = upload_streams_to_minio()
     clean_data_task = clean_data()
+    agg_task = aggregate()
 
-    upload_task >> clean_data_task
+    upload_task >> clean_data_task >> agg_task
