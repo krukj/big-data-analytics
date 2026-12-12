@@ -55,6 +55,7 @@ def airflow():
     def run(*args: str, timeout: int = 120) -> str:
         result = subprocess.run(
             ["docker", "compose", "exec", "-T", AIRFLOW_SERVICE, "airflow", *args],
+            check=False,
             capture_output=True,
             text=True,
             timeout=timeout,
@@ -77,6 +78,7 @@ def scheduler_python(airflow):
     def run(code: str, timeout: int = 120) -> str:
         result = subprocess.run(
             ["docker", "compose", "exec", "-T", AIRFLOW_SERVICE, "python", "-c", code],
+            check=False,
             capture_output=True,
             text=True,
             timeout=timeout,
