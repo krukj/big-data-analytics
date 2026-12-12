@@ -24,8 +24,8 @@ jobs:
 
       - name: Lint
         run: |
-          uvx ruff@0.17.3 check src tests config.py
-          uvx ruff@0.17.3 format --check src tests config.py
+          uvx ruff@0.17.3 check src tests
+          uvx ruff@0.17.3 format --check src tests
 
       - name: Tests
         run: uv run pytest tests -q -ra -m "not integration" || [ $? -eq 5 ]
