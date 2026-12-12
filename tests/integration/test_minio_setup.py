@@ -7,7 +7,7 @@ Require:  docker compose up -d minio batch-layer
 import pytest
 from botocore.exceptions import ClientError
 
-from config import MINIO_BUCKET_BATCH, MINIO_HISTORICAL_OBJECT_NAME
+from big_data_analytics.config import MINIO_BUCKET_BATCH, MINIO_HISTORICAL_OBJECT_NAME
 
 pytestmark = pytest.mark.integration
 

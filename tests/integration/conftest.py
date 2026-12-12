@@ -13,7 +13,12 @@ import boto3
 import pytest
 from botocore.exceptions import EndpointConnectionError
 
-from config import KAFKA_BROKER, MINIO_PASSWORD, MINIO_URL, MINIO_USER
+from big_data_analytics.config import (
+    KAFKA_BROKER,
+    MINIO_PASSWORD,
+    MINIO_URL,
+    MINIO_USER,
+)
 
 AIRFLOW_SERVICE = os.getenv("AIRFLOW_SERVICE", "airflow-scheduler")
 

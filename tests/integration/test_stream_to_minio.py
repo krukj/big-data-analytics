@@ -8,15 +8,16 @@ from typing import Any
 
 import pandas as pd
 import pytest
-from batch_layer.preprocessing import DataCleaner  # type: ignore
 from pyspark.sql import SparkSession
+
+from big_data_analytics.batch_layer.preprocessing import DataCleaner
 
 OUTFLOW_TYPES = ["CASH_OUT", "PAYMENT", "TRANSFER"]
 FINANCIAL_COLUMNS = ["amount", "oldbalanceOrg", "newbalanceOrig"]
 
 
 @pytest.fixture(scope="session")
-def spark() -> SparkSession:
+def spark():
     session = (
         SparkSession.builder.master("local[1]")
         .appName("pytest-data-cleaner")

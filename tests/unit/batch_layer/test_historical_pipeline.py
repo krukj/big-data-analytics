@@ -1,6 +1,7 @@
 import pytest
-from batch_layer.historical_pipeline import HistoricalPipeline
 from pyspark.sql import SparkSession
+
+from big_data_analytics.batch_layer.historical_pipeline import HistoricalPipeline
 
 
 @pytest.fixture(scope="module")
