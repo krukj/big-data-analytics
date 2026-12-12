@@ -16,7 +16,7 @@ FINANCIAL_COLUMNS = ["amount", "oldbalanceOrg", "newbalanceOrig"]
 
 
 @pytest.fixture(scope="session")
-def spark() -> SparkSession:
+def spark():
     session = (
         SparkSession.builder.master("local[1]")
         .appName("pytest-data-cleaner")
