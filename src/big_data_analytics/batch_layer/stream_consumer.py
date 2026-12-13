@@ -10,6 +10,8 @@ from .config import (  # type: ignore
     MINIO_PASSWORD,
     MINIO_URL,
     MINIO_USER,
+    RAW_LOGINS_PATH,
+    RAW_TX_PATH,
     SPARK_CONFIG,
     TRANSACTION_TOPIC,
     TRANSACTIONS_SCHEMA,
@@ -58,7 +60,7 @@ def consume():
         df_transactions.writeStream.format("parquet")
         .outputMode("append")
         .partitionBy("step", "type")
-        .option("path", "s3a://raw-transactions-data/")
+        .option("path", RAW_TX_PATH)
         .option("checkpointLocation", "s3a://checkpoints/raw-transactions-data/")
         .trigger(availableNow=True)
         .start()
@@ -68,7 +70,7 @@ def consume():
         df_logins.writeStream.format("parquet")
         .outputMode("append")
         .partitionBy("step")
-        .option("path", "s3a://raw-logins-data/")
+        .option("path", RAW_LOGINS_PATH)
         .option("checkpointLocation", "s3a://checkpoints/raw-logins-data/")
         .trigger(availableNow=True)
         .start()

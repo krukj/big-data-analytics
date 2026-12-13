@@ -3,7 +3,7 @@ import logging
 import boto3
 from botocore.exceptions import ClientError
 
-from .config import (
+from big_data_analytics.config import (
     BATCH_PARQUET,
     BUCKET_NAMES,
     MINIO_HISTORICAL_OBJECT_NAME,

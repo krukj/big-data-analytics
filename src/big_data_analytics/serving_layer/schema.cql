@@ -92,6 +92,17 @@ CREATE TABLE IF NOT EXISTS recipient_profiles (
     PRIMARY KEY ((name_dest))
 );
 
+CREATE TABLE IF NOT EXISTS login_stats_by_step (
+    day                 int,
+    step                int,
+    login_count         bigint,
+    distinct_accounts   bigint,
+    distinct_devices    bigint,
+    count_by_event_type map<text, bigint>,
+    count_by_device     map<text, bigint>,
+    computed_at         timestamp,
+    PRIMARY KEY ((day), step)
+) WITH CLUSTERING ORDER BY (step ASC);
 
 -- Analytical results
 
