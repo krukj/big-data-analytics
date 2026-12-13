@@ -7,6 +7,7 @@ from pyspark.sql.types import (
 )
 
 from .base import BaseSparkReader
+from .config import CLEAN_LOGINS_PATH, CLEAN_TX_PATH, RAW_LOGINS_PATH, RAW_TX_PATH
 
 logger = logging.getLogger(__name__)
 
@@ -74,21 +75,16 @@ class DataCleaner(BaseSparkReader):
 
     def run(self):
         try:
-            raw_tx_path = "s3a://raw-transactions-data/"
-            clean_tx_path = "s3a://clean-transactions-data/"
-            raw_logins_path = "s3a://raw-logins-data/"
-            clean_logins_path = "s3a://clean-logins-data/"
-
             logger.info("Reading data")
-            last_processed_step_tx = self._get_max_step_from_parquet(clean_tx_path)
+            last_processed_step_tx = self._get_max_step_from_parquet(CLEAN_TX_PATH)
             df_transactions = self._read_incremental_from_path(
-                raw_tx_path, last_processed_step_tx
+                RAW_TX_PATH, last_processed_step_tx
             )
             last_processed_step_logins = self._get_max_step_from_parquet(
-                clean_logins_path
+                CLEAN_LOGINS_PATH
             )
             df_logins = self._read_incremental_from_path(
-                raw_logins_path, last_processed_step_logins
+                RAW_LOGINS_PATH, last_processed_step_logins
             )
 
             logger.info(f"Read {df_transactions.count()} rows of transaction data")
@@ -99,7 +95,7 @@ class DataCleaner(BaseSparkReader):
             clean_logins = self.clean_logins(df_logins)
 
             logger.info("Saving data to MinIO")
-            self.save_to_minio(clean_transactions, clean_tx_path, ["step", "type"])
-            self.save_to_minio(clean_logins, clean_logins_path, ["step"])
+            self.save_to_minio(clean_transactions, CLEAN_TX_PATH, ["step", "type"])
+            self.save_to_minio(clean_logins, CLEAN_LOGINS_PATH, ["step"])
         finally:
             self.spark.stop()
