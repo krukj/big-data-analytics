@@ -21,7 +21,13 @@ FRAUD_TYPES = {"TRANSFER", "CASH_OUT"}
 
 DEVICES = [
     ("mobile", "iOS 11.2.1", "mobile safari 11.0", "iOS Device", "2208x1242"),
-    ("mobile", "Android 7.0", "chrome 63.0 for android", "SAMSUNG SM-G892A", "1920x1080"),
+    (
+        "mobile",
+        "Android 7.0",
+        "chrome 63.0 for android",
+        "SAMSUNG SM-G892A",
+        "1920x1080",
+    ),
     ("desktop", "Windows 10", "chrome 63.0", "Windows", "1920x1080"),
     ("desktop", "Mac OS X 10_13_2", "safari 11.0", "MacOS", "2560x1600"),
 ]
@@ -53,7 +59,9 @@ class FakeWorld:
         return self.rng.beta(7.0, 2.5, size=n)
 
 
-def model_runs(world: FakeWorld, n_runs: int = 3, last_train_step: int = 500) -> list[dict]:
+def model_runs(
+    world: FakeWorld, n_runs: int = 3, last_train_step: int = 500
+) -> list[dict]:
     rows = []
     now = datetime.now(UTC).replace(microsecond=0)
     for i in range(n_runs):
@@ -80,7 +88,9 @@ def model_runs(world: FakeWorld, n_runs: int = 3, last_train_step: int = 500) ->
     return rows
 
 
-def stream_step(world: FakeWorld, step: int, tx_per_step: int, decided: bool = False) -> dict[str, list[dict]]:
+def stream_step(
+    world: FakeWorld, step: int, tx_per_step: int, decided: bool = False
+) -> dict[str, list[dict]]:
     """Scored transactions, alerts and login events of one streamed step.
 
     decided=True gives some alerts an analyst decision, so evaluation views
@@ -89,7 +99,9 @@ def stream_step(world: FakeWorld, step: int, tx_per_step: int, decided: bool = F
     rng = world.rng
     n = int(rng.poisson(tx_per_step))
     types = rng.choice(TYPES, size=n, p=TYPE_P)
-    is_fraud = np.array([t in FRAUD_TYPES for t in types]) & (rng.random(n) < world.fraud_rate * 2.3)
+    is_fraud = np.array([t in FRAUD_TYPES for t in types]) & (
+        rng.random(n) < world.fraud_rate * 2.3
+    )
     old_org = np.round(rng.lognormal(10.5, 1.6, size=n), 2)
     amount = np.round(rng.lognormal(11.0, 1.4, size=n), 2)
     amount = np.where(is_fraud, old_org, amount)  # takeover drains the balance
@@ -106,9 +118,17 @@ def stream_step(world: FakeWorld, step: int, tx_per_step: int, decided: bool = F
             if types[i] != "PAYMENT"
             else f"M{rng.integers(10**8, 10**9)}"
         )
-        new_org = max(0.0, float(old_org[i]) - float(amount[i])) if types[i] != "CASH_IN" else float(old_org[i] + amount[i])
-        old_dest = float(np.round(rng.lognormal(11.5, 1.8), 2)) if name_dest.startswith("C") else 0.0
-        event_time = (step - 1) * 3600 
+        new_org = (
+            max(0.0, float(old_org[i]) - float(amount[i]))
+            if types[i] != "CASH_IN"
+            else float(old_org[i] + amount[i])
+        )
+        old_dest = (
+            float(np.round(rng.lognormal(11.5, 1.8), 2))
+            if name_dest.startswith("C")
+            else 0.0
+        )
+        event_time = (step - 1) * 3600
         tx = {
             "step": step,
             "event_time": event_time,
@@ -121,7 +141,9 @@ def stream_step(world: FakeWorld, step: int, tx_per_step: int, decided: bool = F
             "newbalance_orig": round(new_org, 2),
             "name_dest": name_dest,
             "oldbalance_dest": old_dest,
-            "newbalance_dest": round(old_dest + float(amount[i]), 2) if name_dest.startswith("C") else 0.0,
+            "newbalance_dest": round(old_dest + float(amount[i]), 2)
+            if name_dest.startswith("C")
+            else 0.0,
             "is_late": bool(rng.random() < 0.01),
             "anomaly_score": round(float(score[i]), 6),
             "is_anomaly": bool(is_anomaly[i]),
@@ -138,20 +160,38 @@ def stream_step(world: FakeWorld, step: int, tx_per_step: int, decided: bool = F
                 status = config.CONFIRMED if confirm else config.FALSE_POSITIVE
                 decided_at, decided_by = now, "fake-analyst"
             alert_rows.append(
-                {k: tx[k] for k in ("step", "anomaly_score", "tx_id", "event_time", "type", "amount", "name_orig", "name_dest", "model_version", "scored_at")}
+                {
+                    k: tx[k]
+                    for k in (
+                        "step",
+                        "anomaly_score",
+                        "tx_id",
+                        "event_time",
+                        "type",
+                        "amount",
+                        "name_orig",
+                        "name_dest",
+                        "model_version",
+                        "scored_at",
+                    )
+                }
                 | {"status": status, "decided_at": decided_at, "decided_by": decided_by}
             )
 
-        login_rows.extend(_logins(world, name_orig, event_time, takeover=bool(is_fraud[i])))
+        login_rows.extend(
+            _logins(world, name_orig, event_time, takeover=bool(is_fraud[i]))
+        )
 
     return {"transactions": tx_rows, "alerts": alert_rows, "logins": login_rows}
 
 
-def _logins(world: FakeWorld, account_id: str, tx_time: int, takeover: bool) -> list[dict]:
+def _logins(
+    world: FakeWorld, account_id: str, tx_time: int, takeover: bool
+) -> list[dict]:
     """Takeover: failed attempts then success on a new device shortly before
     the transfer. Normal: usually one success within the preceding 6 h."""
     rng = world.rng
-    events: list[tuple[int, str, int]] = [] 
+    events: list[tuple[int, str, int]] = []
     if takeover:
         own, new = rng.choice(len(DEVICES), size=2, replace=False)
         events.append((int(rng.integers(8, 20)) * 3600, "LOGIN_SUCCESS", int(own)))
@@ -160,7 +200,13 @@ def _logins(world: FakeWorld, account_id: str, tx_time: int, takeover: bool) -> 
             events.append((start - 60 * k, "LOGIN_FAILED", int(new)))
         events.append((start - 60 * 6, "LOGIN_SUCCESS", int(new)))
     elif rng.random() < 0.6:
-        events.append((int(rng.integers(60, 6 * 3600)), "LOGIN_SUCCESS", int(rng.integers(len(DEVICES)))))
+        events.append(
+            (
+                int(rng.integers(60, 6 * 3600)),
+                "LOGIN_SUCCESS",
+                int(rng.integers(len(DEVICES))),
+            )
+        )
     rows = []
     for before, etype, d in events:
         t = max(0, tx_time - before)
@@ -203,9 +249,13 @@ def recipient_profiles(world: FakeWorld, tx_rows: list[dict]) -> list[dict]:
                 "avg_amount": round(float(np.mean(amounts)), 2),
                 "max_amount": round(float(max(amounts)), 2),
                 "distinct_senders": len({t["name_orig"] for t in txs}) + hist,
-                "cash_out_count": sum(t["type"] == "CASH_OUT" for t in txs) + int(hist * 0.35),
-                "transfer_count": sum(t["type"] == "TRANSFER" for t in txs) + int(hist * 0.08),
-                "first_step": int(rng.integers(1, 500)) if hist else min(t["step"] for t in txs),
+                "cash_out_count": sum(t["type"] == "CASH_OUT" for t in txs)
+                + int(hist * 0.35),
+                "transfer_count": sum(t["type"] == "TRANSFER" for t in txs)
+                + int(hist * 0.08),
+                "first_step": int(rng.integers(1, 500))
+                if hist
+                else min(t["step"] for t in txs),
                 "last_step": max(t["step"] for t in txs),
                 "computed_at": now,
             }
@@ -224,7 +274,9 @@ def transaction_stats(world: FakeWorld, steps: range) -> list[dict]:
         n = int(rng.poisson(level))
         counts = rng.multinomial(n, TYPE_P)
         avg_by_type = {t: float(rng.lognormal(11.0, 0.3)) for t in TYPES}
-        amount_by_type = {t: round(c * avg_by_type[t], 2) for t, c in zip(TYPES, counts)}
+        amount_by_type = {
+            t: round(c * avg_by_type[t], 2) for t, c in zip(TYPES, counts)
+        }
         total = float(sum(amount_by_type.values()))
         rows.append(
             {
