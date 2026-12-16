@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "Julia Kruk", email = "julia.kruk2.stud@pw.edu.pl" }
 ]
-requires-python = ">=3.13"
+requires-python = ">=3.12,<3.13"
 dependencies = [
     "apache-airflow==3.3.2",
     "boto3>=1.43.118",
@@ -14,7 +14,7 @@ dependencies = [
     "confluent-kafka>=2.16.0",
     "pandas>=3.0.6",
     "pyarrow>=26.0.0",
-    "pyspark>=4.3.0",
+    "pyspark==3.4.4",
     "ruff>=0.17.7",
 ]
 
