@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import numpy as np
 
@@ -55,7 +55,7 @@ class FakeWorld:
 
 def model_runs(world: FakeWorld, n_runs: int = 3, last_train_step: int = 500) -> list[dict]:
     rows = []
-    now = datetime.now(timezone.utc).replace(microsecond=0)
+    now = datetime.now(UTC).replace(microsecond=0)
     for i in range(n_runs):
         to_step = last_train_step - 24 * (n_runs - 1 - i)
         version = f"fake-v{i + 1}"
@@ -95,7 +95,7 @@ def stream_step(world: FakeWorld, step: int, tx_per_step: int, decided: bool = F
     amount = np.where(is_fraud, old_org, amount)  # takeover drains the balance
     score = np.where(is_fraud, world._fraud_scores(n), world._normal_scores(n))
     is_anomaly = score >= world.threshold
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     tx_rows, alert_rows, login_rows = [], [], []
     for i in range(n):
@@ -190,7 +190,7 @@ def recipient_profiles(world: FakeWorld, tx_rows: list[dict]) -> list[dict]:
     by_dest: dict[str, list[dict]] = {}
     for tx in tx_rows:
         by_dest.setdefault(tx["name_dest"], []).append(tx)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     rows = []
     for dest, txs in by_dest.items():
         hist = int(rng.poisson(7)) if dest.startswith("C") else 0
@@ -216,7 +216,7 @@ def recipient_profiles(world: FakeWorld, tx_rows: list[dict]) -> list[dict]:
 def transaction_stats(world: FakeWorld, steps: range) -> list[dict]:
     """Batch view for historical steps, with a daily cycle."""
     rng = world.rng
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     rows = []
     for step in steps:
         hour = (step - 1) % 24
@@ -247,7 +247,7 @@ def anomaly_stats(tx_rows: list[dict]) -> list[dict]:
     by_step: dict[int, list[dict]] = {}
     for tx in tx_rows:
         by_step.setdefault(tx["step"], []).append(tx)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     rows = []
     for step, txs in sorted(by_step.items()):
         scores = np.array([t["anomaly_score"] for t in txs])
