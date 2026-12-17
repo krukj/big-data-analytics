@@ -1,16 +1,17 @@
 
-import os
-import json
 import argparse
+import json
+from pathlib import Path
+
 import boto3
 from botocore.exceptions import ClientError
+
 from big_data_analytics.config import (
+    MINIO_MODEL_BUCKET,
     MINIO_PASSWORD,
     MINIO_URL,
     MINIO_USER,
-    MINIO_MODEL_BUCKET
 )
-from pathlib import Path
 
 
 def get_minio_client():
