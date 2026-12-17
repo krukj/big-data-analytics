@@ -50,11 +50,6 @@ class HistoricalPipeline:
         ).first()
         logger.info("Null values: %s", null_counts.asDict())
 
-        # total_rows = df.count()
-        # unique_rows = df.distinct().count()
-        # logger.info("Total rows: %s", total_rows)
-        # logger.info("Duplicate rows: %s", total_rows - unique_rows)
-
         invalid_amount = df.filter(sf.col("amount") < 0).count()
         invalid_step = df.filter((sf.col("step") < 1) | (sf.col("step") > 500)).count()
         invalid_type = df.filter(

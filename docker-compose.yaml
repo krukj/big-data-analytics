@@ -17,7 +17,7 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
-      KAKFA_NUM_PARTITIONS: 3
+      KAFKA_NUM_PARTITIONS: 3
     volumes:
       - kafka-data:/var/lib/kafka/data
     networks:
@@ -74,6 +74,11 @@ services:
       - kafka-network
     volumes:
       - minio_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':</dev/tcp/127.0.0.1/9000' 2>/dev/null || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
   batch-layer:
     build:
@@ -88,7 +93,9 @@ services:
     networks:
       - kafka-network
     depends_on:
-      - minio
+      minio:
+        condition: service_healthy
+
 
   cassandra:
     image: cassandra:5.0
@@ -175,6 +182,8 @@ services:
       _AIRFLOW_WWW_USER_USERNAME: "admin"
       _AIRFLOW_WWW_USER_PASSWORD: "admin"
       PYTHONPATH: /app/src:/app
+    command: >
+      bash -c "airflow pools set spark 1 'Spark tasks run one at a time'"
     networks:
       - kafka-network
     volumes:
@@ -192,8 +201,10 @@ services:
       dockerfile: ./src/big_data_analytics/airflow/Dockerfile
     restart: always
     depends_on:
-      - postgres
-      - airflow-init
+      postgres:
+        condition: service_started
+      airflow-init:
+        condition: service_completed_successfully
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
@@ -219,8 +230,10 @@ services:
       dockerfile: ./src/big_data_analytics/airflow/Dockerfile
     restart: always
     depends_on:
-      - postgres
-      - airflow-init
+      postgres:
+        condition: service_started
+      airflow-init:
+        condition: service_completed_successfully
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
@@ -257,48 +270,28 @@ services:
       - ./src:/app/src
       - ./data:/data
 
-  spark-worker:
-    image: apache/spark:latest
-    hostname: spark-worker
-    command: >
-      /opt/spark/bin/spark-class
-      org.apache.spark.deploy.worker.Worker
-      spark://spark-master:7077
-    depends_on:
-      - spark-master
-    ports:
-      - "8084:8081"
-    networks:
-      - spark-network
-      - kafka-network
-    environment:
-      SPARK_WORKER_CORES: 2
-      SPARK_WORKER_MEMORY: 2g
-    volumes:
-      - ./src:/app/src
-      - ./data:/data
 
   speed-layer:
-    build:
-      context: .
-      dockerfile: ./src/big_data_analytics/speed_layer/Dockerfile
-    volumes:
-      - ./data:/app/data
-      - ./src:/app/src
-    environment:
-      PYTHONPATH: /app/src:/app
-      KAFKA_BROKER: kafka:19092
-      MINIO_URL: http://minio:9000
-      MINIO_ROOT_USER: admin
-      MINIO_ROOT_PASSWORD: password123
-    networks:
-      - kafka-network
-    depends_on:
-      kafka:
-        condition: service_healthy
-      minio:
-        condition: service_started
-    restart: unless-stopped
+      build:
+        context: .
+        dockerfile: ./src/big_data_analytics/speed_layer/Dockerfile
+      volumes:
+        - ./data:/app/data
+        - ./src:/app/src
+      environment:
+        PYTHONPATH: /app/src:/app
+        KAFKA_BROKER: kafka:19092
+        MINIO_URL: http://minio:9000
+        MINIO_ROOT_USER: admin
+        MINIO_ROOT_PASSWORD: password123
+      networks:
+        - kafka-network
+      depends_on:
+        kafka:
+          condition: service_healthy
+        minio:
+          condition: service_started
+      restart: unless-stopped
 
 
 volumes:

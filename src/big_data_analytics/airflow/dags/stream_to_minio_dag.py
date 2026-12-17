@@ -19,20 +19,20 @@ with DAG(
     catchup=False,
 ) as dag:
 
-    @task
+    @task(pool="spark")
     def upload_streams_to_minio():
         from big_data_analytics.batch_layer.stream_consumer import consume
 
         consume()
 
-    @task
+    @task(pool="spark")
     def clean_data():
         from big_data_analytics.batch_layer.preprocessing import DataCleaner
 
         data_cleaner = DataCleaner()
         data_cleaner.run()
 
-    @task
+    @task(pool="spark")
     def aggregate():
         from big_data_analytics.batch_layer.aggregations import DataAggregator
 

@@ -19,6 +19,7 @@ EXPECTED_BUCKETS = {
     "clean-logins-data",
     "processed-data",
     "checkpoints",
+    "models",
 }
 
 
@@ -28,7 +29,7 @@ def test_required_buckets_exist(s3):
     Steps:
     1. List the MinIO buckets with boto3.
         Expected:
-    - All raw, clean, historical, processed and checkpoints buckets exist.
+    - All raw, clean, historical, processed, checkpoints and models buckets exist.
     """
     names = {bucket["Name"] for bucket in s3.list_buckets()["Buckets"]}
     assert EXPECTED_BUCKETS <= names

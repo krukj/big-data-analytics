@@ -4,5 +4,5 @@ COPY . /app
 
 WORKDIR /app
 RUN uv sync --locked  
-ENV PYTHONPATH=/app
-CMD ["uv", "run", "./src/big_data_analytics/batch_layer/run_minio.py"]
+ENV PYTHONPATH=/app:/app/src
+CMD ["uv", "run", "python", "-m", "big_data_analytics.batch_layer.run_minio"]

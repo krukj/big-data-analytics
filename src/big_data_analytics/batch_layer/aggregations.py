@@ -44,9 +44,7 @@ class DataAggregator(BaseSparkReader):
 
     def transactions_stats_by_step(self, df: DataFrame) -> DataFrame:
 
-        df_typed = df.withColumn(
-            "amount", F.col("amount").cast(DoubleType())
-        ).withColumn("day", (F.col("step") / 24).cast("int"))
+        df_typed = df.withColumn("amount", F.col("amount").cast(DoubleType()))
         base_stats = df_typed.groupBy("step").agg(
             F.count("*").alias("tx_count"),
             F.sum("amount").cast(DoubleType()).alias("total_amount"),

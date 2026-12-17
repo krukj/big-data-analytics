@@ -37,6 +37,7 @@ MINIO_URL = os.getenv("MINIO_URL", "http://localhost:9000")
 MINIO_USER = os.getenv("MINIO_ROOT_USER", "admin")
 MINIO_PASSWORD = os.getenv("MINIO_ROOT_PASSWORD", "password123")
 MINIO_BUCKET_BATCH = "historical-data"
+MINIO_MODEL_BUCKET = "models"
 MINIO_HISTORICAL_OBJECT_NAME = "paysim/historical_paysim.parquet"
 BUCKET_NAMES = [
     "historical-data",
@@ -46,6 +47,7 @@ BUCKET_NAMES = [
     "clean-logins-data",
     "processed-data",
     "checkpoints",
+    MINIO_MODEL_BUCKET,
 ]
 
 CASSANDRA_HOST = os.getenv("CASSANDRA_HOST", "cassandra")
@@ -94,3 +96,5 @@ LOGINS_SCHEMA = StructType(
         StructField("screen_resolution", StringType()),
     ]
 )
+
+MODEL_PATH = Path(__file__).parent / "analytics/models/paysim_ocsvm_1.0.0.joblib"
