@@ -46,6 +46,12 @@ TRAIN_LAST_STEP = 300
 VALIDATION_LAST_STEP = 400
 
 N_CLUSTERS = 100
+TRAIN_SAMPLE_FRACTION = 0.3
+SPARK_MEMORY_CONFIG = {
+    "spark.master": "local[4]",
+    "spark.driver.memory": "2g",
+    "spark.sql.shuffle.partitions": "16",
+}
 THRESHOLD_QUANTILE = 0.9999
 FALSE_POSITIVE_MARGIN = 0.2
 
@@ -91,9 +97,7 @@ def calculate_metrics(flagged: DataFrame) -> dict[str, float]:
 
 class ModelRetrainer(BaseSparkReader):
     def __init__(self, registry: ModelRegistry | None = None):
-        super().__init__(
-            app_name="ModelRetraining", extra_config={"spark.driver.memory": "3g"}
-        )
+        super().__init__(app_name="ModelRetraining", extra_config=SPARK_MEMORY_CONFIG)
         self.registry = registry or ModelRegistry()
 
     def read_historical(self) -> DataFrame:
@@ -198,7 +202,6 @@ class ModelRetrainer(BaseSparkReader):
             train, validation, test = self.split_data(
                 self.read_historical(), new_batches
             )
-            train = train.cache()
             train_stats = train.agg(
                 F.count("*").alias("rows"),
                 F.min("step").alias("first"),
@@ -215,11 +218,11 @@ class ModelRetrainer(BaseSparkReader):
                 logger.info("No new data since the last version, training skipped")
                 return None
 
+            sample = train.sample(fraction=TRAIN_SAMPLE_FRACTION, seed=RANDOM_SEED)
             start = time.monotonic()
-            model = build_model_pipeline(N_CLUSTERS, RANDOM_SEED).fit(train)
+            model = build_model_pipeline(N_CLUSTERS, RANDOM_SEED).fit(sample)
             train_seconds = round(time.monotonic() - start, 1)
             trained_at = datetime.now(UTC)
-            train.unpersist()
 
             threshold = self.find_threshold(model, validation)
             metrics = self.evaluate(model, threshold, test)
@@ -238,6 +241,7 @@ class ModelRetrainer(BaseSparkReader):
                 "threshold": threshold,
                 "threshold_quantile": THRESHOLD_QUANTILE,
                 "n_clusters": N_CLUSTERS,
+                "train_sample_fraction": TRAIN_SAMPLE_FRACTION,
                 "trained_at": trained_at.isoformat(),
                 "train_step_from": int(train_stats["first"]),
                 "train_step_to": int(train_stats["last"]),

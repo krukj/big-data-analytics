@@ -50,3 +50,5 @@ KEYSPACE = os.getenv("CASSANDRA_KEYSPACE", "fraud_detection")
 STEPS_PER_DAY = 24
 SPLIT_STEP = 500
 RANDOM_SEED = 42
+
+MODEL_PATH = Path(__file__).parent / "analytics/models/paysim_ocsvm_1.0.0.joblib"

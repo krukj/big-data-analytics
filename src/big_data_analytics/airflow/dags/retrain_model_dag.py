@@ -20,7 +20,7 @@ with DAG(
     catchup=False,
 ) as dag:
 
-    @task
+    @task(pool="spark")
     def retrain_model():
         from big_data_analytics.batch_layer.retrain_model import ModelRetrainer
 
