@@ -8,3 +8,5 @@ __pycache__/
 .DS_Store
 logs/
 .env
+.venv-wsl/
+.venl-wsl
