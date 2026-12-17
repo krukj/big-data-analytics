@@ -1,4 +1,3 @@
-
 import argparse
 import json
 from pathlib import Path
@@ -23,16 +22,13 @@ def get_minio_client():
     )
 
 
-
 def ensure_bucket_exists(s3, bucket: str):
     try:
         s3.head_bucket(Bucket=bucket)
         print(f"Bucket '{bucket}' already exists.")
 
     except ClientError as error:
-        status_code = error.response.get(
-            "ResponseMetadata", {}
-        ).get("HTTPStatusCode")
+        status_code = error.response.get("ResponseMetadata", {}).get("HTTPStatusCode")
 
         if status_code == 404:
             s3.create_bucket(Bucket=bucket)
@@ -45,9 +41,7 @@ def upload_initial_model(model_path: str):
     model_path = Path(model_path)
 
     if not model_path.is_file():
-        raise FileNotFoundError(
-            f"Model artifact not found: {model_path.resolve()}"
-        )
+        raise FileNotFoundError(f"Model artifact not found: {model_path.resolve()}")
 
     s3 = get_minio_client()
     bucket = MINIO_MODEL_BUCKET
@@ -96,4 +90,3 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
     upload_initial_model(args.model_path)
-
