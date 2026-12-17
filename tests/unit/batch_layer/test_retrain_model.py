@@ -14,11 +14,15 @@ REGULAR = ("PAYMENT", 50.0, 200.0, 150.0, 0.0, 0.0)
 
 
 class FakeRegistry:
-    def __init__(self, champion):
+    def __init__(self, champion=None, latest=None):
         self.champion = champion
+        self.latest = latest
 
     def get_champion(self):
         return self.champion
+
+    def get_latest(self):
+        return self.latest
 
 
 @pytest.fixture(scope="session")
@@ -133,6 +137,56 @@ def test_historical_only_skips_new_batches(monkeypatch, historical_only, expecte
         retrainer.run(historical_only=historical_only)
 
     assert received == [("historical", expected)]
+
+
+@pytest.mark.parametrize(
+    ("saved_rows", "options", "trained"),
+    [
+        (None, {}, True),
+        (1, {}, True),
+        (2, {}, False),
+        (2, {"force": True}, True),
+        (2, {"force_promote": True}, True),
+    ],
+)
+def test_training_is_skipped_without_new_data(
+    spark, monkeypatch, saved_rows, options, trained
+):
+    """Verify a model is trained only when the training data has changed.
+
+    Steps:
+    1. Prepare 2 training rows and a newest version that is missing, was
+       trained on 1 row, or was trained on 2 rows.
+    2. Call run, also with force and force_promote, and stop it at training.
+    Expected:
+    - Training starts without a saved version and when row counts differ.
+    - With equal row counts run returns None and does not train.
+    - force and force_promote start training despite equal row counts.
+    """
+
+    class TrainingStarted(Exception):
+        pass
+
+    train = spark.createDataFrame([(1,), (2,)], ["step"])
+    retrainer = object.__new__(ModelRetrainer)
+    retrainer.spark = Mock()
+    retrainer.registry = FakeRegistry(
+        latest=None if saved_rows is None else {"train_rows": saved_rows}
+    )
+    monkeypatch.setattr(retrainer, "read_historical", lambda: None)
+    monkeypatch.setattr(retrainer, "read_new_batches", lambda: None)
+    monkeypatch.setattr(retrainer, "split_data", lambda *_: (train, None, None))
+    monkeypatch.setattr(
+        "batch_layer.retrain_model.build_model_pipeline",
+        Mock(side_effect=TrainingStarted),
+    )
+
+    if trained:
+        with pytest.raises(TrainingStarted):
+            retrainer.run(**options)
+    else:
+        assert retrainer.run(**options) is None
+    retrainer.spark.stop.assert_called_once()
 
 
 def test_calculate_metrics(spark):

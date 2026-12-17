@@ -181,7 +181,18 @@ class ModelRetrainer(BaseSparkReader):
             "org.apache.spark.sql.cassandra"
         ).mode("append").options(table="model_runs", keyspace=KEYSPACE).save()
 
-    def run(self, force_promote: bool = False, historical_only: bool = False) -> dict:
+    def has_new_data(self, train_rows: int) -> bool:
+        """Compares training rows with the newest saved version."""
+        latest = self.registry.get_latest()
+        return latest is None or latest["train_rows"] != train_rows
+
+    def run(
+        self,
+        force_promote: bool = False,
+        historical_only: bool = False,
+        force: bool = False,
+    ) -> dict | None:
+        """Returns metadata of the new version, or None when training was skipped."""
         try:
             new_batches = None if historical_only else self.read_new_batches()
             train, validation, test = self.split_data(
@@ -194,11 +205,15 @@ class ModelRetrainer(BaseSparkReader):
                 F.max("step").alias("last"),
             ).first()
             logger.info(
-                "Training on %s rows, steps %s-%s",
+                "Training data: %s rows, steps %s-%s",
                 train_stats["rows"],
                 train_stats["first"],
                 train_stats["last"],
             )
+
+            if not (force or force_promote or self.has_new_data(train_stats["rows"])):
+                logger.info("No new data since the last version, training skipped")
+                return None
 
             start = time.monotonic()
             model = build_model_pipeline(N_CLUSTERS, RANDOM_SEED).fit(train)
@@ -260,9 +275,16 @@ def main():
         action="store_true",
         help="train without new batches, used for the first model",
     )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="train even when there is no new data",
+    )
     args = parser.parse_args()
     ModelRetrainer().run(
-        force_promote=args.promote, historical_only=args.historical_only
+        force_promote=args.promote,
+        historical_only=args.historical_only,
+        force=args.force,
     )
 
 

@@ -32,25 +32,27 @@ class ModelRegistry:
     def get_champion(self) -> dict | None:
         """Returns champion.json, or None when no champion was set yet."""
         try:
-            response = self.s3.get_object(Bucket=self.bucket, Key=CHAMPION_KEY)
+            return self._get_json(CHAMPION_KEY)
         except ClientError as error:
             if error.response["Error"]["Code"] == "NoSuchKey":
                 return None
             raise
-        return json.loads(response["Body"].read())
+
+    def get_latest(self) -> dict | None:
+        """Returns metadata of the newest KMeans version, promoted or not."""
+        versions = [
+            (major, minor)
+            for name, major, minor in self._list_versions(suffix=".json")
+            if name == MODEL_PREFIX
+        ]
+        if not versions:
+            return None
+        major, minor = max(versions)
+        return self._get_json(f"{self.model_key(f'{major}.{minor}.0')}.json")
 
     def next_version(self) -> str:
         """Next minor version of the KMeans model, or a new major one if it is the first."""
-        versions = set()
-        pages = self.s3.get_paginator("list_objects_v2").paginate(
-            Bucket=self.bucket, Prefix=VERSIONS_PREFIX
-        )
-        for page in pages:
-            for item in page.get("Contents", []):
-                match = VERSION_PATTERN.search(item["Key"])
-                if match:
-                    versions.add((match[1], int(match[2]), int(match[3])))
-
+        versions = self._list_versions()
         own_versions = [
             (major, minor) for name, major, minor in versions if name == MODEL_PREFIX
         ]
@@ -70,6 +72,23 @@ class ModelRegistry:
 
     def promote(self, metadata: dict) -> None:
         self._put_json(CHAMPION_KEY, {**metadata, "status": "champion"})
+
+    def _list_versions(self, suffix: str = "") -> set[tuple[str, int, int]]:
+        """Model name, major and minor version of the objects saved in the bucket."""
+        versions = set()
+        pages = self.s3.get_paginator("list_objects_v2").paginate(
+            Bucket=self.bucket, Prefix=VERSIONS_PREFIX
+        )
+        for page in pages:
+            for item in page.get("Contents", []):
+                match = VERSION_PATTERN.search(item["Key"])
+                if match and item["Key"].endswith(suffix):
+                    versions.add((match[1], int(match[2]), int(match[3])))
+        return versions
+
+    def _get_json(self, key: str) -> dict:
+        response = self.s3.get_object(Bucket=self.bucket, Key=key)
+        return json.loads(response["Body"].read())
 
     def _put_json(self, key: str, content: dict) -> None:
         self.s3.put_object(

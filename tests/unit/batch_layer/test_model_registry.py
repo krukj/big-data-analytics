@@ -90,3 +90,26 @@ def test_only_promote_changes_the_champion():
 
     registry.promote(metadata)
     assert registry.get_champion() == {**metadata, "status": "champion"}
+
+
+def test_get_latest_returns_the_newest_saved_version():
+    """Verify the newest KMeans version is found even when it is not the champion.
+
+    Steps:
+    1. Call get_latest on a bucket with only the SVM model.
+    2. Save metadata of versions 2.9.0 and 2.10.0, and a 2.11.0 model without
+       metadata, then call get_latest again.
+    Expected:
+    - None for the first call, 2.10.0 for the second.
+    """
+    s3 = FakeS3([SVM_KEY])
+    registry = ModelRegistry(s3=s3)
+    assert registry.get_latest() is None
+
+    for version in ("2.9.0", "2.10.0"):
+        registry.save_metadata(
+            {"model_version": version, "model_key": registry.model_key(version)}
+        )
+    s3.objects[f"{registry.model_key('2.11.0')}/metadata/part-00000"] = b""
+
+    assert registry.get_latest()["model_version"] == "2.10.0"
