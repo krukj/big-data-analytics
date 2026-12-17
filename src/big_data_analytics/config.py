@@ -40,6 +40,7 @@ BUCKET_NAMES = [
     "clean-logins-data",
     "processed-data",
     "checkpoints",
+    MINIO_MODEL_BUCKET,
 ]
 
 CASSANDRA_HOST = os.getenv("CASSANDRA_HOST", "cassandra")
