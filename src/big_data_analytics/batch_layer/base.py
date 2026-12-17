@@ -15,9 +15,15 @@ from .config import (
 
 
 class BaseSparkReader(ABC):
-    def __init__(self, lookback_steps: int = 1, app_name: str = "SparkJob"):
+    def __init__(
+        self,
+        lookback_steps: int = 1,
+        app_name: str = "SparkJob",
+        extra_config: dict[str, str] | None = None,
+    ):
         self.spark = (
             SparkSession.builder.appName(app_name)
+            .config(map=extra_config or {})
             .config("spark.jars.packages", SPARK_CONFIG)
             .config("spark.hadoop.fs.s3a.endpoint", MINIO_URL)
             .config("spark.hadoop.fs.s3a.access.key", MINIO_USER)
