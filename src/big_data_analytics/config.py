@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from pyspark.sql.types import (
     DoubleType,
     IntegerType,
+    LongType,
     StringType,
     StructField,
     StructType,
@@ -69,6 +70,8 @@ SPARK_CONFIG = (
 TRANSACTIONS_SCHEMA = StructType(
     [
         StructField("step", IntegerType()),
+        StructField("event_time", LongType()),
+        StructField("second_offset", IntegerType()),
         StructField("type", StringType()),
         StructField("amount", DoubleType()),
         StructField("nameOrig", StringType()),

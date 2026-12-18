@@ -9,7 +9,7 @@ USE fraud_detection;
 CREATE TABLE IF NOT EXISTS transactions_by_step (
     step              int,
     event_time        bigint,
-    tx_id             timeuuid,
+    tx_id             uuid,
     second_offset     int,
     type              text,
     amount            double,
