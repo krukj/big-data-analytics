@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS transactions_by_step (
 CREATE TABLE IF NOT EXISTS alerts_by_step (
     step              int,
     anomaly_score     double,
-    tx_id             timeuuid,
+    tx_id             uuid,
     event_time        bigint,
     type              text,
     amount            double,

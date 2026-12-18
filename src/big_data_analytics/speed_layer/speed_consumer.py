@@ -9,6 +9,8 @@ logger = logging.getLogger(__name__)
 
 from big_data_analytics.config import *
 
+from .prediction import AnomalyPredictor
+
 FORMAT = "org.apache.spark.sql.cassandra"
 
 
@@ -33,6 +35,7 @@ class SpeedStreamConsumer:
             )
             .getOrCreate()
         )
+        self.predictor = AnomalyPredictor()
 
     def _consume(self) -> tuple[DataFrame, DataFrame]:
         logger.info(f"Consuming messages from topic {TRANSACTION_TOPIC}")
@@ -111,20 +114,6 @@ class SpeedStreamConsumer:
                 ).otherwise(F.col("newbalanceOrig")),
             )
 
-        df = df.withColumn(
-            "origin_balance_emptied",
-            F.when(
-                (F.col("oldbalanceOrg") > 0)
-                & (
-                    F.abs(F.col("amount") - F.col("oldbalanceOrg"))
-                    <= (1e-6 + 1e-9 * F.abs(F.col("oldbalanceOrg")))
-                ),
-                1,
-            )
-            .otherwise(0)
-            .cast(IntegerType()),
-        )
-
         return df.filter(F.col("step").isNotNull() & F.col("event_time").isNotNull())
 
     def _clean_logins(self, df: DataFrame) -> DataFrame:
@@ -148,13 +137,12 @@ class SpeedStreamConsumer:
             if cnt == 0:
                 return
 
-            self._transactions_by_step(cleaned)
-            # TODO: MODEL PREDICT
+            predictions = self.predictor.predict(cleaned)
+            self._transactions_by_step(predictions)
         finally:
             cleaned.unpersist()
 
     def _transactions_by_step(self, df: DataFrame):
-        # TODO: MODEL PREDICT -> is fraud, anomaly score, is anomaly, model version
         df_prep = (
             df.withColumn("step", F.col("step").cast(IntegerType()))
             .withColumn("event_time", F.col("event_time").cast(LongType()))
@@ -169,11 +157,10 @@ class SpeedStreamConsumer:
             .withColumn("oldbalance_dest", F.col("oldbalanceDest").cast(DoubleType()))
             .withColumn("newbalance_dest", F.col("newbalanceDest").cast(DoubleType()))
             .withColumn("is_late", F.lit(None).cast(BooleanType()))
-            .withColumn("anomaly_score", F.lit(None).cast(DoubleType()))
-            .withColumn("is_anomaly", F.lit(None).cast(BooleanType()))
-            .withColumn("model_version", F.lit(None).cast("string"))
-            .withColumn("scored_at", F.current_timestamp())
-            .withColumn("is_fraud", F.lit(None).cast(BooleanType()))
+            .withColumn("anomaly_score", F.col("anomaly_score").cast(DoubleType()))
+            .withColumn("is_anomaly", F.col("is_anomaly").cast(BooleanType()))
+            .withColumn("model_version", F.col("model_version").cast("string"))
+            .withColumn("is_fraud", F.col("isFraud").cast(BooleanType()))
         ).select(
             "step",
             "event_time",
