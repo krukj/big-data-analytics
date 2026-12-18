@@ -921,7 +921,8 @@ Additionally the rule only approach still missed a small part of fradulent cases
 
 \section{System Architecture}
 Our current system architecture is visualized and described in details in Section~\ref{sec:system_architecture_updated}.
-During PM3 no changes to the system architecture have been done.
+During PM3 no changes to the system architecture assumptions have been done.
+Speed layer with preprocessing and ML inference along with data preprocessing, saving and automatic model retraining has been implemented.
 
 
 \section{Data Preprocessing}
@@ -1066,29 +1067,56 @@ However score distribution stability, alert volume, computational performance, a
 This approach is yet to be implemented, and we plan to work on it during the next project phase.
 
 \subsubsection{Account emptied rule monitoring}
+The account emptied rule described in Section~\ref{sec:EDA} catches about 97\% of fradulent cases on steps 300-500 of PaySim transactional data.
+It is very simple and efficient, however such fraud patterns may also evolve over time.  
+Scammers may find our that such rule is used in a fraud detection system and may change their statiegies, so as not to get caught.
+
+For this reason, this rule also needs to be monitored over time. Significant increase or decrease in number of cases that this rule flags may suggest changes in data distribution.
+A significant increase may for example indicate that many people are leaving the bank and transfer their money to other accounts, whereas significant decrease may suggest that scammers are using new fraud techniques.
+
+To monitor how the rule behaves the system should continuously calculate the proportion of transactions flagged by the rule within a sliding time window.
+In addition to the rule activation rate, the system should monitor differences in distribution of:
+$$d = amount - oldbalanceOrg,$$
+where $amount$ is the transaction amount and $oldbalanceOrg$ is the balance of the origin account before the transaction.
+Since the rule is based on the relationship between these two values, monitoring the distribution of $d$ helps identify changes in the underlying data.
+A distribution concentrated around zero indicates that many transactions have an amount equal to the original account balance.
+A sudden shift in the $d$ distribution may indicate changes in transaction behaviour.
+Unexpected values or patterns may indicate data quality problems.
+This provides additional context for understanding why the rule activation rate has changed.
+Based on the monitoring results, the rule can operate in three states:
+\begin{itemize}
+    \item active - normal operation, activation rate and underlying feature distribution remain within expected ranges.
+    \item warning - the rule continues producing fraud alerts, but the system records the warning and suggests further investigation. This happens when drift is detected in rule activation rate or $d$ variable.
+    \item suspended - the rule's output is recorded for monitoring and investigation, but it no longer triggers fraud alerts. This should happen when the rule behaves very unexpectadly, i.e. flags an excessive proportion of transactions.
+\end{itemize}
+Investigating and changing the rule cannot be easily automated, like model retraining, therefore such state-based monitoring, 
+can be used to alert specialists maintaining the system that they should revise and reevaluate the system.
 
 
 \subsection{ML real-time inference}
-
+To produce the anomaly score and label for new arriving instances in the speed layer, the newest version of the anomaly detection model is fetched from storage (the metadata indicates which model version is the active one).
+The new instance is first preprocesses, with all steps necessary before modelling, described in detail in Section~\ref{sec:preprocessing}.
+Then the active model (also reffered to as the champion) is applied to produce the prediction.
+The instance and its produces anomaly score is then loaded to the serving layer and kept in Apache Cassandra to then be displayed in the dashboard.
 
 \section{Remaining tasks}
 To complete our project so it fullfilles all our functional and technical requirements, we plan to perform the following remaining tasks:
 \begin{itemize}
     \item implementing concept drift detectors-driven model update triggering and validation,
-    \item connecting the dashboard to serving layer to display analytical and real-time data for the end user,
+    \item implementing the account emptied rule monitoring,
+    \item connecting the serving layer to the dashboard to display analytical and real-time data for the end user,
     \item test and evaluate the final system from the technical and business perspective.
 \end{itemize}
 
 
 \section{Team PM3 contributions}
+\begin{itemize}
+    \item Julia Kruk -- speed layer initialization, code cleanup, speed layer (kafka consumer + preprocessing),
+    \item Nadia Serafin -- ML inference implementation and tests,
+    \item Barbara Seweryn -- EDA, anomaly detection experiments, report, presentation,
+    \item Zuzanna Sienko -- initial dashboard design, anomaly detection experiments, model retraining.
+\end{itemize}
 
-Julia Kruk -- 
-
-Nadia Serafin --
-
-Barbara Seweryn --
-
-Zuzanna Sienko --
 
 
 \newpage
