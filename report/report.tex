@@ -785,6 +785,7 @@ Links to LLM conversations:
 
 
 \section{Exploratory Data Analysis}
+\label{sec:EDA}
 Before going onto modelling we performed exploratory data analysis (EDA) of the historical transactional data (PaySim). 
 As we described in Section~\ref{subsec:paysim_first_eda} PaySim is a synthetic dataset with transactions and it contains 6 362 620 records and 11 features.
 The dataset contains 743 simulation steps (one step represents one hour) spanning approximately 31 days.
@@ -961,6 +962,10 @@ The initial exploratory experiments were done using the \textit{scikit learn} li
 
 The historical data was split into training, validation and test dataset chronologically (steps 1-300 for training, steps 301-400 for validation, steps 401-500 for testing) to 
 reflect the temporal heterogeneity of the transational data and evaluate the model's performance in a setting somewhat representing the online setting in which the model is then to be used in the system.
+We assume that all the cases outside of the historical set do not contain the \texttt{isFraud} labels.
+Therefore to detect anomalies we do not involve the \texttt{isFraud} column in the training in any way, however for the inital model we use the labels to evaluate different unsupervised models
+performance to see how well it alignes with the PaySim labels.
+
 The following unsupervised detection algorithms were considered during the experiments:
 \begin{itemize}
     \item Isolation Forest (IF) -- isolates observations through random feature selection and partitioning, with anomalies typically requiring fewer splits.
@@ -970,14 +975,120 @@ The following unsupervised detection algorithms were considered during the exper
     \item K-Means -- runs clustering K-means algorithms and measures the distance of observations from their nearest cluster centroid, with more distant points considered more anomalous.
 \end{itemize}
 An important limitation of OCSVM and LOF is the computational cost. The initial training contained over 4 million transactions, therefore these algorithms had to be run on a random subsample to run in reasonable time compared to other algorithms.
+During intial experiments HBOS and LOF models were rejected. HBOS model exibited almost random-like performance, not detecting any of the anomalies,
+and LOF for mediocare results and high run time.
+
+As we described in Section~\ref{sec:EDA} all the above-mentioned algorithms, when trained on the full training dataset, missed about 50\% of fradulent cases.
+We decided to implement the empty account rule approach to flag the transactions that emptied the account completely. We combine that rule with anomaly detection models trained on the data, where the account were not emptied.
+The training subset originally contains $4073650$ instances, and after applying the empty account filtering $3330$ transactions were found and removed from the training set, leaving the final training set for anomaly detection models with $4070320$ instances.
+(99.92 \% of cases). 
+
+All the models we used produce continuous anomaly score. To produce binary anomaly labels an anomaly score threshold is necessary, which we derived from the validation dataset by calculating percentile values. Different percentile values were tested
+and their results were then measured on the test dataset.
+To evaluate the models we monitor their training time, scoring time, false negatives, false positives, precision and other metrics.
+We evaluate them on 3 different seeds to check if their performance is stable. 
+The results are presented in Table~\ref{tab:anomaly_model_comparison}.
+\begin{table}[htbp]
+    \centering
+    \caption{Anomaly setection models performance comparison.}
+    \label{tab:anomaly_model_comparison}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{lrrrrrrrrrrr}
+        \toprule
+        \textbf{model} & \textbf{train\_rows} & \textbf{fit\_s} & \textbf{score\_s} & \textbf{val\_AP\_mean} & \textbf{val\_AP\_std} & \textbf{val\_missed} & \textbf{val\_FP} & \textbf{val\_F1} & \textbf{test\_missed} & \textbf{test\_FP} & \textbf{test\_F1} \\
+        \midrule
+        KMeans k=100   & full set & 36.933 & 3.733  & 0.369 & 0.095 & 0.0  & 151.000 & 0.934 & 0.000  & 32.667 & 0.985 \\
+        OCSVM          & 24,957    & 0.100  & 11.433 & 0.302 & 0.081 & 0.0  & 151.000 & 0.934 & 0.000  & 22.000 & 0.990 \\
+        IF 300 trees   & full set & 47.900 & 69.733 & 0.200 & 0.239 & 7.0  & 158.000 & 0.928 & 9.667  & 37.333 & 0.979 \\
+        KMeans k=30    & full set & 17.733 & 1.667  & 0.108 & 0.011 & 7.0  & 158.000 & 0.928 & 10.000 & 29.333 & 0.982 \\
+        KMeans k=10    & full set & 14.500 & 1.733  & 0.057 & 0.015 & 20.0 & 171.000 & 0.917 & 27.000 & 31.000 & 0.973 \\
+        IF 100 trees   & full set & 16.867 & 22.967 & 0.041 & 0.061 & 15.0 & 166.667 & 0.921 & 21.000 & 45.667 & 0.970 \\
+        \bottomrule
+    \end{tabular}%
+    }
+\end{table}
+
+The distribution of models' average precision is presented in Figure~\ref{fig:model_comparison_AP}. 
+The highest mean average precision is achieved by the K-means model with 100 clusters. 
+In Table~\ref{tab:anomaly_model_comparison} we can also see that that model achieves low scoring time, and high F1 score on both testing and validation subsets.
+The only model that achieves higher test F1 is the OCSVM model, however this algorithm, due to high training and scoring time, cannot be trained on the entire training set.
+Using the OCSVM model could introduce some risks connected to the smaller train subset, therefore we decided to use the K-means model (with k=100) as our final unsupervised anomaly detection model for instances not caught by the emptied account rule.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{report_plots/models_comparison_AP.png}
+    \caption{Average precision of different models on the validation dataset.}
+    \label{fig:model_comparison_AP}
+\end{figure}
+
+\subsection{Adapting to data distribution changes}
+
+\subsubsection{Anomaly model retraining}
+Because transactions arrive sequentially over time, their underlying data distribution is not static and may shift due to evolving user behavior or seasonal trends. 
+In addition, scammers can continuously adapt their strategies, meaning that the patterns of fraudulent activity can change over time. 
+Such changes in underlying data distribution are called concept drifts.
+Consequently, models trained on historical data may gradually lose their predictive performance and require regular monitoring and retraining.
+
+In our project as new transaction instances from the simualated stream arrive, we preprocess them and accumulate in batch layer storage.
+This way we can not only use the initial anomaly detection model in our system, we can adapt it to changes in data distribution by retraining it using new data.
+
+Currently our model retraining pipeline is triggered 2 times a day by Apache Airflow orchestration. To retrain the model we use a random subset of historical data of size $n$
+and a sliding window of $n$ most recent instances. We plan to fine-tune the $n$ parameter to achieve meaningful retraining sample and sensible RAM usage at the same time.
+The created sample is then split chronologically to training, validation and test subsample.
+After model finishes retraining and it establishes the anomaly score threshold calculated in the validaiton subset, it is saved to our storage, with all necessary metadata (such as name, version, storage bucket, threshold, threshold quantile, training period, metrics and more).
+
+The approach of triggering model retraining 2 times a day is just one of the simpler strategies of adapting the model to concept drift.
+It adapts to possible changes, however it does so at predefined time and blindly changes the active anomaly model for the retrained one, withour checking its behavior.
+Because of the predefined update time, the model is unable to adapt to abrupt concept drift (sudden changes in data distribution, such as a wave of fraud attacks in a pattern not observed before), and therefore may miss many fradulent activities.
+Changing the active model without validating its performance may also lead to performance degradation.
+
+A more advanced and useful mechanism could involve using specialised drift-detectors to trigger retraining and validating new candidate models before swapping the older one for them.
+The system would continuously monitor incoming transactions to identify changes in the underlying data distribution that could affect the anomaly detection model. To do so it would monitor two types of drift:
+\begin{itemize}
+    \item feature drift -- changes in the distributions of input features, such as transaction amounts, account balances, or transaction types,
+    \item anomaly-score drift -- changes in the distribution of anomaly scores produced by the current model. A sudden increase or decrease in scores may suggest that new transactions differ from the data on which the model was trained.
+\end{itemize}
+Data distribution-based drift detectors such as KSWIN (Kolmogorov-Smirnov Windowing) and ADWIN (Adaptive Windowing) can be used to identify statistically significant changes. 
+KSWIN compares distributions across reference and recent windows, while ADWIN adaptively adjusts its window to detect changes in a monitored data stream.
+
+When a drift detector flags a distribution change, it would generate a drift alert, which would be used to trigger a retraining and evaluation workflow orchestrated by Apache Airflow, in which:
+\begin{itemize}
+    \item the drift would be recorded along with its timestamp and statistics,
+    \item preparation of a new training dataset would be initiated,
+    \item candidate model retraining would be performed,
+    \item new candidate model would be evaluated,
+    \item if the new model performs better then it would be promoted to the active model, if not is would only be saved in storage for future reference.
+\end{itemize}
+
+Evaluating the candidate model performance is not as straight-forward as in the initial model building, as no fraud label is available.
+However score distribution stability, alert volume, computational performance, and other metrics can be calculated and used to make the final decision.
+
+This approach is yet to be implemented, and we plan to work on it during the next project phase.
+
+\subsubsection{Account emptied rule monitoring}
 
 
-\subsection{Automatic model retraining}
+\subsection{ML real-time inference}
+
 
 \section{Remaining tasks}
+To complete our project so it fullfilles all our functional and technical requirements, we plan to perform the following remaining tasks:
+\begin{itemize}
+    \item implementing concept drift detectors-driven model update triggering and validation,
+    \item connecting the dashboard to serving layer to display analytical and real-time data for the end user,
+    \item test and evaluate the final system from the technical and business perspective.
+\end{itemize}
 
 
-\section{Team contributions}
+\section{Team PM3 contributions}
+
+Julia Kruk -- 
+
+Nadia Serafin --
+
+Barbara Seweryn --
+
+Zuzanna Sienko --
 
 
 \newpage
