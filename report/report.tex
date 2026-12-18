@@ -79,6 +79,7 @@ Figure~\ref{fig:bpmn_core} shows the process from the customer initiating a tran
 \section{Data sources and their preliminary investigation}
 \label{section:data_sources}
 \subsection{PaySim -- financial transaction dataset}
+\label{subsec:paysim_first_eda}
 PaySim is a synthetic dataset available on Kaggle: \href{https://www.kaggle.com/datasets/ealaxi/paysim1}{Synthetic Financial Datasets For Fraud Detection} simulating mobile money transactions, generated based on real transaction patterns from a financial service provider. It contains 6 362 620 records and 11 features. Those features and their types are shown in Table~\ref{tab:paysim_dtypes}.
 \begin{table}[H]
     \centering
@@ -721,6 +722,7 @@ Loading the views with data -- the scored stream from the speed layer and the Sp
 
 
 \section{System Architecture}
+\label{sec:system_architecture_updated}
 \subsection{Diagram, description and data flows}
 Figure \ref{fig:archm2} shows updated system architecture. The description of data flows is limited to the part of the system that is already implemented.
 \subsection{Containerization with Docker}
@@ -747,7 +749,7 @@ Currently used tools include:
     \item Apache Cassandra -- low-latency, NoSQL database in serving layer that allows to read aggregated data;
     \item Apache Spark -- used for feature engineering applied to historical data .
 \end{itemize}
-\subsection{Data flows}
+%\subsection{Data flows}
 
 
 \section{Analytical Approach}
@@ -777,6 +779,206 @@ Links to LLM conversations:
     \item \href{https://share.gemini.google/Gyx7zNGD21rM}{Conversation 3}
     \item \href{https://claude.ai/share/58832e26-37f8-44c1-944e-3b1c76014795}{Conversation 4}
 \end{itemize} 
+
+
+\section{Updates to PM2}
+
+
+\section{Exploratory Data Analysis}
+Before going onto modelling we performed exploratory data analysis (EDA) of the historical transactional data (PaySim). 
+As we described in Section~\ref{subsec:paysim_first_eda} PaySim is a synthetic dataset with transactions and it contains 6 362 620 records and 11 features.
+The dataset contains 743 simulation steps (one step represents one hour) spanning approximately 31 days.
+To simulate both historical and streaming data in our system we treat the first 500 steps are historical data, which we keep in storage from the beginning, and the remaining steps are used to simulate the stream data in our system and are gradually accumulated.
+
+The historical dataset doesn't contain any missing values or duplicates, however in the stream data we introduce some data issues, which are resolved during preprocessing described in Section~\ref{sec:preprocessing}.
+
+The following EDA is performed only on the historical dataset (steps 1-500), to respect the assumption that we simulated transaction stream is now known to us.
+Table~\ref{tab:fraud_in_transaction_types} presents the proportion of fradulent transaction to total transations for different types of transactions in the historical data.
+It shows that fradulent transactions only appear in transfers or cash-our transations.
+
+\begin{table}[h!]
+    \centering
+    \caption{Summary of Total and Fraudulent Transactions by Type}
+    \label{tab:fraud_in_transaction_types}
+    \begin{tabular}{lrrr}
+        \toprule
+        \textbf{Type} & \textbf{Total Transactions} & \textbf{Fraudulent Transactions} & \textbf{Fraud Percentage (\%)} \\
+        \midrule
+        TRANSFER  & 504,697   & 2,771 & 0.549042 \\
+        CASH\_OUT & 2,141,082 & 2,790 & 0.130308 \\
+        CASH\_IN  & 1,330,717 & 0     & 0.000000 \\
+        DEBIT     & 38,976    & 0     & 0.000000 \\
+        PAYMENT   & 2,046,335 & 0     & 0.000000 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The table also shows that in the historical dataset only about 0,09\% of transaction are labeled as fradulent.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{report_plots/frauds_per_step.png}
+    \caption{Number of transactions with \texttt{isFraud == True} in the historical dataset.}
+    \label{fig:frauds_per_step}
+\end{figure}
+
+Figure~\ref{fig:frauds_per_step} shows how many fradulent transaction are observed during steps 1-500. At first the number of fradulent transaction looks stable, however if we look at the same plot for all transactions, presented in Figure~\ref{fig:trans_vol_over_time}, we see that the number of total transactions drops at around step 410 and the data later continues to be much less abundant. 
+Therefore it is important to note that after the total transactional data abundance drop the number of fradulent transactions remains similar to the entire 1-500 step period, meaning that fraud rate changed dramatically around step 400.
+The number of total transactions, fraud transactions and fraud rate over 50-step periods is presented in Table~\ref{tab:step_period_summary}.
+\begin{table}[h!]
+    \centering
+    \caption{Summary of total transactions, fraudulent transactions and fraud rate by step period.}
+    \label{tab:step_period_summary}
+    \begin{tabular}{rlrrr}
+        \toprule
+        \textbf{Index} & \textbf{Step Period} & \textbf{Total Transactions} & \textbf{Number of Frauds} & \textbf{Fraud Rate (\%)} \\
+        \midrule
+        0 & 1--50    & 1,030,263 & 590 & 0.0573 \\
+        1 & 51--100  & 29,253    & 600 & 2.0511 \\
+        2 & 101--150 & 451,852   & 520 & 0.1151 \\
+        3 & 151--200 & 870,814   & 544 & 0.0625 \\
+        4 & 201--250 & 866,110   & 587 & 0.0678 \\
+        5 & 251--300 & 825,358   & 560 & 0.0678 \\
+        6 & 301--350 & 870,265   & 500 & 0.0575 \\
+        7 & 351--400 & 843,115   & 576 & 0.0683 \\
+        8 & 401--450 & 227,687   & 580 & 0.2547 \\
+        9 & 451--500 & 47,090    & 504 & 1.0703 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+After performing initial modelling experiments we noticed that all models (both single models and ensembles) with different anomaly score thresholds, feature sets, sample size etc., miss almost 50\% of fradulent transactions in the validation dataset.
+We analyzed the missed cases and found that 98,0\% of cases in the validation dataset (steps 301-400)
+had the transaction amount equal to the origin account balance, meanign that the transaction emptied the account.
+Same behavior was observed for other time periods, with 97,9\% for the training subset (steps 1-300) and 97,3\% for the test subset (steps 401-500).
+Additionally we found that in the entire historical dataset 0\% of legitimate transactions emptied the account.
+This finding is particularly important for our case, as it gives us a very strong insight into the most abundant subset of fraud transactions.
+
+To further investigate this founding we implemented an empty account rule only approach to fraud flagging,
+meaning that only the transactions that emptied the account completely were labeled as fradulent.
+The confusion matrices of such approach are presented in Tables~\ref{tab:rule_cm_validation} and \ref{tab:rule_cm_test}.
+Other performance metrics for both subsets are shown in Table~\ref{tab:rule_metrics_comparison}.
+We analyze the performance for both validation and test subsets, since as we showed in Table~\ref{tab:step_period_summary}, the fraud rate differs significantly between the validation and test datasets.
+
+
+\begin{table}[h!]
+    \centering
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \caption{Confusion matrix of empty account rule only (validation subset). $0$ represents legitimate transactions, $1$ represents fradulent transactions.}
+        \label{tab:rule_cm_validation}
+        \begin{tabular}{lrr}
+            \toprule
+            & \textbf{Pred: 0} & \textbf{Pred: 1} \\
+            \midrule
+            \textbf{Actual: 0} & 1,712,304 & 0 \\
+            \textbf{Actual: 1} & 21        & 1,055 \\
+            \bottomrule
+        \end{tabular}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \caption{Confusion matrix of empty account rule only (test subset).  $0$ represents legitimate transactions, $1$ represents fradulent transactions.}
+        \label{tab:rule_cm_test}
+        \begin{tabular}{lrr}
+            \toprule
+            & \textbf{Pred: 0} & \textbf{Pred: 1} \\
+            \midrule
+            \textbf{Actual: 0} & 273,693 & 0 \\
+            \textbf{Actual: 1} & 29      & 1,055 \\
+            \bottomrule
+        \end{tabular}
+    \end{minipage}
+\end{table}
+
+\begin{table}[h!]
+    \centering
+    \caption{Evaluation metrics for empty account rule only for validation and test sets.}
+    \label{tab:rule_metrics_comparison}
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Metric} & \textbf{Validation set} & \textbf{Test set} \\
+        \midrule
+        Precision   & 100.0000\% & 100.0000\% \\
+        Recall      & 98.0483\%  & 97.3247\% \\
+        F1-score    & 0.9901     & 0.9864 \\
+        Alerts      & 1,055      & 1,055 \\
+        Alert Rate  & 0.0616\%   & 0.3839\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The performance shows that applying this rule only 97-98\% of fraudlent cases and produces zero false positives in both subsets.
+We can also note that the alert rate (percentage of cases flagged as fraud by the model) in the validation dataset
+is 0.0616\% and for the test subset it is 0.3839\%, meaning that the rule is also robust to significant change in fraud rate in these periods.
+
+This rule is also reasonable in real life, as we can imagine that when a perpetrator whats to steal account funds, they will steal its entirety.
+However, the abundance of such cases may be a characterictic of the PaySim dataset and should be used on its own.
+Additionally the rule only approach still missed a small part of fradulent cases  ($21$ for validation and $29$ for test). To not miss these instances and have an additional system of flagging fraud cases we decided to use an anomaly detection model trained on cases that do not have emptied account balance \textbf{alongside} the rule approach.
+
+
+\section{System Architecture}
+Our current system architecture is visualized and described in details in Section~\ref{sec:system_architecture_updated}.
+During PM3 no changes to the system architecture have been done.
+
+
+\section{Data Preprocessing}
+\label{sec:preprocessing}
+To prepare transactional and login data batches before uploading them to storage the following preprocessing steps are deployed:
+\begin{itemize}
+    \item duplicate row removal,
+    \item data type conversion (transaction amount and balance columns are cast to \texttt{DoubleType}),
+    \item missing transaction amount amputatation (replacing missing transaction amount values with the absolute difference between the original and new origin account balances),
+    \item missing balance imputation (estimates missing before- and after-transaction balance of origin account values based on the transaction amount, new origin balance, and transaction type)
+\end{itemize}
+The system incrementally loads newly available transaction and login records, applied the above preprocessing steps, partitions the data (logins by step, transactions by step and transation type) and saves in as Parquet files in storage.
+
+When model retraining is triggered, the gathered transactional data is fetched from storage to use for creating the new model. A random subsample of size $n$ from the historical data and a sliding window of size $n$ of most recent instances is taken as the modelling sample and the following data preparation steps are taken before modelling:
+\begin{itemize}
+    \item dropping transactions with missing values in the model columns ("amount", "oldbalanceOrg", "newbalanceOrig", "oldbalanceDest", "newbalanceDest", "type"),
+    \item adding feature "origin\_balance\_emptied" -- 1 if the transaction empties the account, else 0,
+    \item adding log-transforming of numerical features (transaction amount and account balance columns),
+    \item running feature preparation pipeline -- all log-transformed numerical columns are combined into a single vector and are scaled with RobustScaler. Categorical transaction types (e.g. CASH\_IN, CASH\_OUT, TRANSFER) are converted into numerical indices, and one-hot encoding is applied to them. Finally the scaled numerical features and one-hot encoded categorical features are combined into a single vector, which is then used as the input for the anomaly detection models.
+\end{itemize}
+
+The data is then split chronologically into a training, validation and testing sets. 
+
+In the speed layer the same process is applied to new instances before the anomaly detection model calculates the anomaly score for them.
+
+\section{Analytical Module}
+In the final dashboard user is able to monitor real-time transaction and login activity, review historical statistics,
+and investigate suspisious incoming transactions.
+To implement such functionalities the analitical module contains the following main components:
+\begin{itemize}
+    \item unsupervised anomaly detection model - used to flag incoming transactions as fradulent,
+    \item historical statistics calculation - computes and displayes key metrics regarding login and transactional activities. 
+\end{itemize}
+
+\subsection{Initial model building}
+To build the anomaly detection model we used our historical transactional data (synthethic PaySim data, steps 1-500) to train, evaluate and compare different modelling approaches.
+The initial exploratory experiments were done using the \textit{scikit learn} library and further experiments utilized spark-compatible machine learning libraries, such as \textit{sparkMLlib} and Microsoft's \textit{synapseml}, compatible with Spark.
+
+The historical data was split into training, validation and test dataset chronologically (steps 1-300 for training, steps 301-400 for validation, steps 401-500 for testing) to 
+reflect the temporal heterogeneity of the transational data and evaluate the model's performance in a setting somewhat representing the online setting in which the model is then to be used in the system.
+The following unsupervised detection algorithms were considered during the experiments:
+\begin{itemize}
+    \item Isolation Forest (IF) -- isolates observations through random feature selection and partitioning, with anomalies typically requiring fewer splits.
+    \item One-Class SVM (OCSVM) -- learns the boundary around normal observations and identifies data points outside this boundary as anomalies. OCSVM relies on distance calculation and is computationally  expensive.
+    \item Local Outlier Factor (LOF) -- compares the local density of each observation with the density of its nearest neighbours. Similarly to OCSVM due to distance calculations, LOF is a more computationally expensive approach then IF and HBOS.
+    \item Histogram-Based Outlier Score (HBOS) -- analyses feature distributions using histograms and assignes higher anomaly scores to observations in low-density regions.
+    \item K-Means -- runs clustering K-means algorithms and measures the distance of observations from their nearest cluster centroid, with more distant points considered more anomalous.
+\end{itemize}
+An important limitation of OCSVM and LOF is the computational cost. The initial training contained over 4 million transactions, therefore these algorithms had to be run on a random subsample to run in reasonable time compared to other algorithms.
+
+
+\subsection{Automatic model retraining}
+
+\section{Remaining tasks}
+
+
+\section{Team contributions}
+
 
 \newpage
 % ----------------------------  LIST OF FIGURES --------------------------------
