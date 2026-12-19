@@ -1,0 +1,1 @@
+{"class":"org.apache.spark.ml.feature.VectorAssembler","timestamp":1797678541777,"sparkVersion":"3.5.3","uid":"VectorAssembler_7819843c37b2","paramMap":{"inputCols":["amount_log","oldbalanceOrg_log","newbalanceOrig_log","oldbalanceDest_log","newbalanceDest_log"],"outputCol":"numeric"},"defaultParamMap":{"outputCol":"VectorAssembler_7819843c37b2__output","handleInvalid":"error"}}

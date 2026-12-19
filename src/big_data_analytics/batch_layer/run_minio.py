@@ -3,6 +3,11 @@ import logging
 import boto3
 from botocore.exceptions import ClientError
 
+from big_data_analytics.batch_layer.model_config import (
+    INITIAL_MODEL_VERSION,
+    LOCAL_MODEL_DIR,
+)
+from big_data_analytics.batch_layer.model_registry import MODEL_PREFIX
 from big_data_analytics.batch_layer.model_to_minio import upload_initial_model
 from big_data_analytics.config import (
     BATCH_PARQUET,
@@ -11,7 +16,6 @@ from big_data_analytics.config import (
     MINIO_PASSWORD,
     MINIO_URL,
     MINIO_USER,
-    MODEL_PATH,
 )
 
 
@@ -45,7 +49,7 @@ def main():
             except ValueError as e:
                 logger.error(f"Error during uploading file to Silo: {e}")
 
-    upload_initial_model(MODEL_PATH)
+    upload_initial_model(LOCAL_MODEL_DIR / f"{MODEL_PREFIX}_{INITIAL_MODEL_VERSION}")
 
 
 if __name__ == "__main__":

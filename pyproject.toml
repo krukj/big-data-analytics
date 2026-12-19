@@ -16,6 +16,7 @@ dependencies = [
     "pandas>=3.0.6",
     "pyarrow>=26.0.0",
     "pyspark==3.5.3",
+    "pytest>=9.2.0",
     "ruff>=0.17.7",
     "setuptools>=84.2.1",
 ]

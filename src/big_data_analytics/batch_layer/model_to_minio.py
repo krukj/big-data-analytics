@@ -5,7 +5,7 @@ from pathlib import Path
 import boto3
 from botocore.exceptions import ClientError
 
-from big_data_analytics.batch_layer.model_registry import ModelRegistry
+from big_data_analytics.batch_layer.model_registry import MODEL_TYPE, ModelRegistry
 from big_data_analytics.config import (
     MINIO_MODEL_BUCKET,
     MINIO_PASSWORD,
@@ -43,45 +43,27 @@ def ensure_bucket_exists(s3, bucket: str):
             raise
 
 
-def upload_initial_model(model_path: str):
-    model_path = Path(model_path)
-
-    if not model_path.is_file():
-        raise FileNotFoundError(f"Model artifact not found: {model_path.resolve()}")
-
+def upload_initial_model(model_dir: str):
+    model_dir = Path(model_dir)
+    metadata_path = model_dir.parent / f"{model_dir.name}.json"
+    if not model_dir.is_dir() or not metadata_path.is_file():
+        raise FileNotFoundError(f"Initial model not found: {model_dir}")
+    metadata = json.loads(metadata_path.read_text())
     s3 = get_minio_client()
-    bucket = MINIO_MODEL_BUCKET
-    version = "1.0.0"
-
-    ensure_bucket_exists(s3, bucket)
+    ensure_bucket_exists(s3, MINIO_MODEL_BUCKET)
+    registry = ModelRegistry(s3=s3)
 
     # Object location inside MinIO.
-    model_key = f"models/versions/paysim_ocsvm_{version}.joblib"
+    for file in model_dir.rglob("*"):
+        if file.is_file() and not file.name.endswith(".crc"):
+            key = f"{metadata['model_key']}/{file.relative_to(model_dir).as_posix()}"
+            s3.upload_file(str(file), MINIO_MODEL_BUCKET, key)
 
-    # Upload model artifact.
-    s3.upload_file(
-        str(model_path),
-        bucket,
-        model_key,
-    )
-    logger.info(f"Uploaded model: s3://{bucket}/{model_key}")
+    registry.save_metadata(metadata)
 
-    # Register the initial champion model.
-    if ModelRegistry().get_champion() is None:
-        champion = {
-            "model_name": "paysim_ocsvm_filtered",
-            "model_version": version,
-            "model_key": model_key,
-            "bucket": bucket,
-            "status": "champion",
-        }
-
-        s3.put_object(
-            Bucket=bucket,
-            Key="models/champion.json",
-            Body=json.dumps(champion, indent=4).encode("utf-8"),
-            ContentType="application/json",
-        )
-
-        logger.info(f"Champion pointer: s3://{bucket}/models/champion.json")
-        logger.info(f"Champion version: {version}")
+    champion = registry.get_champion()
+    if champion is None or champion.get("model_type") != MODEL_TYPE:
+        registry.promote(metadata)
+        logger.info("Model %s is the champion", metadata["model_version"])
+    else:
+        logger.info("Champion %s kept", champion["model_version"])

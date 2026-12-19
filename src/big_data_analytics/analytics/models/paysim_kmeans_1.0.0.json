@@ -1,0 +1,22 @@
+{
+    "model_name": "paysim_kmeans",
+    "model_type": "spark_kmeans",
+    "model_version": "1.0.0",
+    "model_key": "models/versions/paysim_kmeans_1.0.0",
+    "bucket": "models",
+    "threshold": 1.4412870848133683,
+    "threshold_quantile": 0.9999,
+    "n_clusters": 100,
+    "train_sample_fraction": 1.0,
+    "trained_at": "2026-12-19T11:08:45.231387+00:00",
+    "train_step_from": 1,
+    "train_step_to": 300,
+    "train_rows": 4070320,
+    "metrics": {
+        "precision": 0.979223125564589,
+        "recall": 1.0,
+        "false_positives": 23.0,
+        "missed_fraud": 0.0,
+        "train_seconds": 57.8
+    }
+}

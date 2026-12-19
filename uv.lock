@@ -351,6 +351,7 @@ dependencies = [
     { name = "pandas" },
     { name = "pyarrow" },
     { name = "pyspark" },
+    { name = "pytest" },
     { name = "ruff" },
     { name = "setuptools" },
 ]
@@ -375,6 +376,7 @@ requires-dist = [
     { name = "pandas", specifier = ">=3.0.6" },
     { name = "pyarrow", specifier = ">=26.0.0" },
     { name = "pyspark", specifier = "==3.5.3" },
+    { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.7" },
     { name = "setuptools", specifier = ">=84.2.1" },
 ]

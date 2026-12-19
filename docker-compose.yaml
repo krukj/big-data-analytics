@@ -32,18 +32,6 @@ services:
       timeout: 10s
       retries: 20
 
-  kafka-ui:
-    image: provectuslabs/kafka-ui:latest
-    container_name: kafka-ui
-    ports:
-      - "8080:8080"
-    environment:
-      KAFKA_CLUSTERS_0_NAME: local
-      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:19092
-    depends_on:
-      - kafka
-    networks:
-      - kafka-network
 
   kafka-init:
     image: apache/kafka:4.3.1
@@ -116,6 +104,7 @@ services:
       timeout: 10s
       retries: 12
       start_period: 60s
+    restart: unless-stopped
 
   cassandra-init:
     image: cassandra:5.0
@@ -229,6 +218,7 @@ services:
       context: .
       dockerfile: ./src/big_data_analytics/airflow/Dockerfile
     restart: always
+    mem_limit: 4g
     depends_on:
       postgres:
         condition: service_started
@@ -278,6 +268,7 @@ services:
       volumes:
         - ./data:/app/data
         - ./src:/app/src
+      mem_limit: 2g
       environment:
         PYTHONPATH: /app/src:/app
         KAFKA_BROKER: kafka:19092
