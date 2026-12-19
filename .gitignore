@@ -22,3 +22,5 @@ __pycache__/
 *.run.xml
 *.synctex.gz
 report.pdf
+
+!src/big_data_analytics/analytics/models/**/data/
