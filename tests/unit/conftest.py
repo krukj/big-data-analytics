@@ -6,10 +6,16 @@ production modules are imported, because ``StreamConsumer`` creates a Consumer a
 import time (class attribute).
 """
 
+import os
+import sys
+
 import confluent_kafka
 import numpy as np
 import pandas as pd
 import pytest
+
+os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
+os.environ.setdefault("PYSPARK_DRIVER_PYTHON", sys.executable)
 
 
 class FakeKafkaClient:

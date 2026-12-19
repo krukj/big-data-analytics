@@ -74,6 +74,10 @@ REFERENCE_ROW = message(orig="C_REF")
 
 def to_spark_df(spark: SparkSession, rows: list[dict[str, Any]]):
     pdf = pd.DataFrame(rows)
+    # Stream batches have a fixed schema; without it a column that is None in
+    # every row has no type Spark can infer.
+    financial = [column for column in FINANCIAL_COLUMNS if column in pdf.columns]
+    pdf[financial] = pdf[financial].astype("float64")
     return spark.createDataFrame(pdf)
 
 

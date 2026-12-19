@@ -21,7 +21,10 @@ class DataCleaner(BaseSparkReader):
 
         for col_name in ("amount", "oldbalanceOrg", "newbalanceOrig"):
             if col_name in df.columns:
-                df = df.withColumn(col_name, F.col(col_name).cast(DoubleType()))
+                value = F.col(col_name).cast(DoubleType())
+                df = df.withColumn(
+                    col_name, F.when(F.isnan(value), None).otherwise(value)
+                )
 
         if {"amount", "oldbalanceOrg", "newbalanceOrig"}.issubset(df.columns):
             df = df.withColumn(
