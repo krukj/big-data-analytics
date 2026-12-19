@@ -35,27 +35,44 @@
 % ---------------------------------------------------------------------------------
 \section{Scope and approach}
 
-This document covers the testing deliverable of Milestone 2: functional tests of the
-data acquisition and pre-processing modules, quality tests of the data transformation
-processes, and the tabular documentation of every test case.
+This document covers the testing deliverable of Milestones 2 and 3: functional tests of
+the data acquisition and pre-processing modules, quality tests of the data transformation
+processes, tests of the analytical module (anomaly model, retraining, model registry,
+initial model) and of its use in the speed layer, and the tabular documentation of every
+test case.
 
 \subsection{Modules under test}
 
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}
   >{\raggedright\arraybackslash}p{0.58\linewidth}@{}}
 \toprule
 \textbf{Module} & \textbf{Role} \\
 \midrule
+\endhead
 \code{generator/prepare\_data.py} & Acquisition: batch/stream split of PaySim and
 generation of synthetic login events. \\
-\code{generator/stream\_generator.py} & Acquisition: step-wise replay of the stream to
-Kafka with controlled fault injection. \\
-\code{batch\_layer/clean\_stream\_data.py} & Pre-processing: de-duplication and imputation
+\code{generator/stream\_producer.py} & Acquisition: step-wise replay of the stream to
+Kafka with controlled fault injection (missing values, duplicates, late rows). \\
+\code{batch\_layer/preprocessing.py} & Pre-processing: de-duplication and imputation
 of missing financial fields before storage in MinIO. \\
 \code{batch\_layer/historical\_pipeline.py} & Transformation: validation, feature
 engineering and aggregation of historical data in Spark. \\
+\code{batch\_layer/model\_features.py}, \code{batch\_layer/anomaly\_model.py} &
+Analytics: balance rule, feature pipeline, KMeans model, anomaly score and alert flag. \\
+\code{batch\_layer/model\_utils.py} & Analytics: train, validation and test split with
+sampling of historical data, alert threshold, metrics and the promotion rule. \\
+\code{batch\_layer/retrain\_model.py} & Analytics: retraining of the model, decision
+whether to train and whether the new model becomes champion. \\
+\code{batch\_layer/model\_registry.py}, \code{batch\_layer/model\_to\_minio.py} &
+Model registry in MinIO: versions, champion pointer and upload of the initial model. \\
+\code{analytics/models/paysim\_kmeans\_1.0.0} & The initial champion model committed to
+the repository: its metadata and that it loads completely. \\
+\code{speed\_layer/model\_loader.py}, \code{speed\_layer/prediction.py} & Speed layer:
+loading and caching of the champion model, scoring of transactions, behaviour without a
+champion. \\
+\code{dashboard/logic.py} & Serving: data preparation for the dashboard views. \\
 \bottomrule
-\end{tabular}
+\end{longtable}
 
 \subsection{Test categories}
 
@@ -72,12 +89,13 @@ the \code{quality} pytest marker.
 \subsection{Test levels}
 
 \begin{description}
-\item[Unit] \code{tests/unit}. Pure Python on small in-memory fixtures; Kafka clients are
-replaced by fakes, no service is needed. Runs in CI on every pull request.
+\item[Unit] \code{tests/unit}. Small in-memory fixtures and a local single-thread Spark
+session; Kafka clients, MinIO and the model registry are replaced by fakes, so no service
+is needed. A few tests load the committed initial model. Runs in CI on every pull request.
 \item[Deployment check] \code{tests/integration} (\code{test\_minio\_setup},
-\code{test\_kafka\_topics}, \code{test\_airflow\_dag}). Verifies that the Docker Compose
-stack is provisioned as designed: buckets, topics and partitions, DAG registration and
-schedule.
+\code{test\_kafka\_topics}, \code{test\_airflow\_dag}, \code{test\_retrain\_model\_dag}).
+Verifies that the Docker Compose stack is provisioned as designed: buckets, topics and
+partitions, registration, tasks and schedule of both DAGs.
 \item[Integration] \code{tests/integration/test\_stream\_to\_minio}. One end-to-end run of
 the stream path: Kafka $\rightarrow$ Airflow DAG $\rightarrow$ cleaning $\rightarrow$ MinIO.
 \end{description}
@@ -93,14 +111,26 @@ with the reason recorded, when their service is not reachable.
 \toprule
 \textbf{Component} & \textbf{Version} \\
 \midrule
+Python & 3.12 \\
+Java (for Spark) & 17 \\
+PySpark & 3.5.3 \\
+pytest & 9.2 \\
 Kafka & \code{apache/kafka:4.3.1} \\
-Airflow & \code{apache/airflow:2.5.0} \\
+Airflow & \code{apache/airflow:2.10.3-python3.12} \\
 Cassandra & \code{cassandra:5.0} \\
+MinIO & \code{pgsty/silo:latest} \\
 \bottomrule
 \end{tabular}
 
 \subsection{Commands}
 
+Spark 3.5 does not run on newer Java versions, so the tests need Java 17 and the Python
+of the project environment for the Spark workers:
+\begin{verbatim}
+export JAVA_HOME=<path to Java 17>
+export PYSPARK_PYTHON=$PWD/.venv/bin/python
+export PYSPARK_DRIVER_PYTHON=$PWD/.venv/bin/python
+\end{verbatim}
 The full run (stack started with \code{docker compose up -d}):
 \begin{verbatim}
 uv run pytest tests -v -ra --test-doc docs/tests/test_cases \
@@ -142,7 +172,7 @@ is in \code{test\_cases.md}.
 \subsection{pytest run log}
 \evidencelog{evidence/pytest_run.txt}
 
-\subsection{Screenshots}
+\subsection{Screenshots M2}
 \evidencefigure{evidence/minio/buckets_present.png}{MinIO console: the four buckets
 created by the batch layer.}
 \evidencefigure{evidence/minio/clean_transaction_data.png}{MinIO console: cleaned
@@ -150,5 +180,15 @@ parquet in \code{clean-transactions-data} written by the end-to-end test.}
 \evidencefigure{evidence/airflow/airflow_dag_run.png}{Airflow: successful run of the
 \code{stream\_to\_minio} DAG triggered by the end-to-end test.}
 \evidencefigure{evidence/kafka/kafka_topics.png}{Kafka UI: topics and partitions.}
+
+\subsection{Screenshots M3}
+\evidencefigure{evidence/m3/buckets.png}{MinIO console: buckets created by the batch layer.}
+\evidencefigure{evidence/m3/models.png}{MinIO console: models saved.}
+\evidencefigure{evidence/m3/login_events_by_account.png}{Cassandra: \texttt{login\_events\_by\_account} table with data.}
+\evidencefigure{evidence/m3/login_stats_by_step.png}{Cassandra: \texttt{login\_stats\_by\_step} table with data.}
+\evidencefigure{evidence/m3/model_runs.png}{Cassandra: \texttt{model\_runs} table with data.}
+\evidencefigure{evidence/m3/recipient_profiles.png}{Cassandra: \texttt{recipient\_profiles} table with data.}
+\evidencefigure{evidence/m3/transaction_stats_by_step.png}{Cassandra: \texttt{transaction\_stats\_by\_step} table with data.}
+\evidencefigure{evidence/m3/transactions_by_step.png}{Cassandra: \texttt{transactions\_by\_step} table with data.}
 
 \end{document}

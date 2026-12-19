@@ -11,7 +11,7 @@ import pytest
 pytestmark = pytest.mark.integration
 
 DAG_ID = "stream_to_minio"
-EXPECTED_TASKS = {"upload_streams_to_minio", "clean_data"}
+EXPECTED_TASKS = {"upload_streams_to_minio", "clean_data", "aggregate"}
 
 
 def test_dag_file_imports_without_errors(airflow):
@@ -40,13 +40,13 @@ def test_dag_is_registered(airflow):
 
 
 def test_dag_contains_expected_tasks(scheduler_python):
-    """Verify stream_to_minio defines upload_streams_to_minio and clean_data.
+    """Verify stream_to_minio defines upload_streams_to_minio, clean_data and aggregate.
 
     Steps:
     1. Load the DAG with DagBag inside the scheduler container.
     2. Print sorted task IDs.
         Expected:
-    - Both upload_streams_to_minio and clean_data exist on the DAG.
+    - upload_streams_to_minio, clean_data and aggregate all exist on the DAG.
     """
     output = scheduler_python(
         "from airflow.models import DagBag; "
@@ -59,7 +59,7 @@ def test_dag_contains_expected_tasks(scheduler_python):
 
 
 def test_dag_runs_every_3_minutes(scheduler_python):
-    """Verify the DAG is scheduled as a one-minute micro-batch.
+    """Verify the DAG is scheduled as a three-minute micro-batch.
 
     Steps:
     1. Load the DAG with DagBag inside the scheduler container.
