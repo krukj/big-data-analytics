@@ -2,6 +2,14 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
+from pyspark.sql.types import (
+    DoubleType,
+    IntegerType,
+    LongType,
+    StringType,
+    StructField,
+    StructType,
+)
 
 load_dotenv()
 
@@ -50,5 +58,47 @@ KEYSPACE = os.getenv("CASSANDRA_KEYSPACE", "fraud_detection")
 STEPS_PER_DAY = 24
 SPLIT_STEP = 500
 RANDOM_SEED = 42
+
+
+SPARK_CONFIG = (
+    "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3,"
+    "org.apache.hadoop:hadoop-aws:3.3.4,"
+    "com.amazonaws:aws-java-sdk-bundle:1.12.262,"
+    "com.datastax.spark:spark-cassandra-connector_2.12:3.5.1"
+)
+
+TRANSACTIONS_SCHEMA = StructType(
+    [
+        StructField("step", IntegerType()),
+        StructField("event_time", LongType()),
+        StructField("second_offset", IntegerType()),
+        StructField("type", StringType()),
+        StructField("amount", DoubleType()),
+        StructField("nameOrig", StringType()),
+        StructField("oldbalanceOrg", DoubleType()),
+        StructField("newbalanceOrig", DoubleType()),
+        StructField("nameDest", StringType()),
+        StructField("oldbalanceDest", DoubleType()),
+        StructField("newbalanceDest", DoubleType()),
+        StructField("isFraud", IntegerType(), True),
+    ]
+)
+
+LOGINS_SCHEMA = StructType(
+    [
+        StructField("event_id", StringType()),
+        StructField("account_id", StringType()),
+        StructField("device_id", StringType()),
+        StructField("event_type", StringType()),
+        StructField("step", IntegerType()),
+        StructField("second_offset", IntegerType()),
+        StructField("event_time", IntegerType()),
+        StructField("device_type", StringType()),
+        StructField("operating_system", StringType()),
+        StructField("browser", StringType()),
+        StructField("device_info", StringType()),
+        StructField("screen_resolution", StringType()),
+    ]
+)
 
 MODEL_PATH = Path(__file__).parent / "analytics/models/paysim_ocsvm_1.0.0.joblib"

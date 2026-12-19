@@ -254,6 +254,49 @@ services:
     networks:
       - kafka-network
 
+  spark-master:
+    image: apache/spark:latest
+    hostname: spark-master
+    command: >
+      /opt/spark/bin/spark-class
+      org.apache.spark.deploy.master.Master
+    networks:
+      - spark-network
+      - kafka-network
+    ports:
+      - "8083:8080"
+      - "7077:7077"
+    volumes:
+      - ./src:/app/src
+      - ./data:/data
+
+
+  speed-layer:
+      build:
+        context: .
+        dockerfile: ./src/big_data_analytics/speed_layer/Dockerfile
+      volumes:
+        - ./data:/app/data
+        - ./src:/app/src
+      environment:
+        PYTHONPATH: /app/src:/app
+        KAFKA_BROKER: kafka:19092
+        MINIO_URL: http://minio:9000
+        MINIO_ROOT_USER: admin
+        MINIO_ROOT_PASSWORD: password123
+        CASSANDRA_HOST: cassandra
+      networks:
+        - kafka-network
+      depends_on:
+        kafka:
+          condition: service_healthy
+        minio:
+          condition: service_started
+        cassandra:
+          condition: service_healthy
+      restart: unless-stopped
+
+
 volumes:
   kafka-data:
   minio_data:

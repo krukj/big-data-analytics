@@ -36,7 +36,7 @@ class DataAggregator(BaseSparkReader):
 
     def write_to_cassandra(self, df: DataFrame, table: str) -> None:
         if df.limit(1).count() == 0:
-            logger.info(f"Not rows to write to Cassandra tabel {KEYSPACE}.{table}")
+            logger.info(f"No rows to write to Cassandra table {KEYSPACE}.{table}")
             return
         df.write.format(FORMAT).mode("append").options(
             table=table, keyspace=KEYSPACE
