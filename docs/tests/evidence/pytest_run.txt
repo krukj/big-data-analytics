@@ -1,151 +1,161 @@
 ============================= test session starts ==============================
-platform darwin -- Python 3.12.15, pytest-9.2.0, pluggy-1.7.0 -- /Users/juliakruk/Desktop/sem9/big_data/project/big-data-analytics/.venv/bin/python
-metadata: {'Python': '3.12.15', 'Platform': 'macOS-26.5.2-arm64-arm-64bit', 'Packages': {'pytest': '9.2.0', 'pluggy': '1.7.0'}, 'Plugins': {'metadata': '3.1.1', 'html': '4.2.0', 'anyio': '4.16.0'}, 'JAVA_HOME': '/opt/homebrew/opt/openjdk@17'}
-rootdir: /Users/juliakruk/Desktop/sem9/big_data/project/big-data-analytics
+platform darwin -- Python 3.12.0rc3, pytest-9.2.0, pluggy-1.7.0 -- /Users/nadiaserafin/projects/data science/sem 2/big data analytics/big-data-analytics/.venv/bin/python
+cachedir: .pytest_cache
+metadata: {'Python': '3.12.0rc3', 'Platform': 'macOS-15.6.1-arm64-arm-64bit', 'Packages': {'pytest': '9.2.0', 'pluggy': '1.7.0'}, 'Plugins': {'metadata': '3.1.1', 'html': '4.2.0', 'anyio': '4.16.0'}, 'JAVA_HOME': '/Library/Java/JavaVirtualMachines/temurin-17.jdk/Contents/Home'}
+rootdir: /Users/nadiaserafin/projects/data science/sem 2/big data analytics/big-data-analytics
 configfile: pyproject.toml
 plugins: metadata-3.1.1, html-4.2.0, anyio-4.16.0
-collecting ... collected 143 items
+collecting ... collected 152 items
 
 tests/integration/test_airflow_dag.py::test_dag_file_imports_without_errors PASSED [  0%]
 tests/integration/test_airflow_dag.py::test_dag_is_registered PASSED     [  1%]
-tests/integration/test_airflow_dag.py::test_dag_contains_expected_tasks PASSED [  2%]
+tests/integration/test_airflow_dag.py::test_dag_contains_expected_tasks PASSED [  1%]
 tests/integration/test_airflow_dag.py::test_dag_runs_every_3_minutes PASSED [  2%]
-tests/integration/test_kafka_topics.py::test_required_topics_exist PASSED [  3%]
-tests/integration/test_kafka_topics.py::test_topics_have_three_partitions PASSED [  4%]
-tests/integration/test_minio_setup.py::test_required_buckets_exist PASSED [  4%]
-tests/integration/test_minio_setup.py::test_historical_dataset_is_uploaded PASSED [  5%]
-tests/integration/test_retrain_model_dag.py::test_dag_file_imports_without_errors PASSED [  6%]
-tests/integration/test_retrain_model_dag.py::test_dag_has_one_task_without_retries PASSED [  6%]
-tests/integration/test_retrain_model_dag.py::test_dag_runs_twice_a_day_one_run_at_a_time PASSED [  7%]
-tests/integration/test_retrain_model_dag.py::test_retraining_code_is_available_in_airflow PASSED [  8%]
-tests/integration/test_stream_to_minio.py::test_exact_duplicates_are_removed PASSED [  9%]
-tests/integration/test_stream_to_minio.py::test_missing_amount_is_absolute_balance_difference[CASH_OUT-1000.0-400.0-600.0] PASSED [  9%]
-tests/integration/test_stream_to_minio.py::test_missing_amount_is_absolute_balance_difference[CASH_IN-400.0-1000.0-600.0] PASSED [ 10%]
-tests/integration/test_stream_to_minio.py::test_missing_amount_is_absolute_balance_difference[PAYMENT-50.0-50.0-0.0] PASSED [ 11%]
-tests/integration/test_stream_to_minio.py::test_missing_old_balance_for_outflow_is_new_plus_amount[CASH_OUT] PASSED [ 11%]
-tests/integration/test_stream_to_minio.py::test_missing_old_balance_for_outflow_is_new_plus_amount[PAYMENT] PASSED [ 12%]
-tests/integration/test_stream_to_minio.py::test_missing_old_balance_for_outflow_is_new_plus_amount[TRANSFER] PASSED [ 13%]
-tests/integration/test_stream_to_minio.py::test_missing_old_balance_for_cash_in_is_new_minus_amount PASSED [ 13%]
-tests/integration/test_stream_to_minio.py::test_missing_new_balance_for_outflow_is_old_minus_amount[CASH_OUT] PASSED [ 14%]
-tests/integration/test_stream_to_minio.py::test_missing_new_balance_for_outflow_is_old_minus_amount[PAYMENT] PASSED [ 15%]
-tests/integration/test_stream_to_minio.py::test_missing_new_balance_for_outflow_is_old_minus_amount[TRANSFER] PASSED [ 16%]
-tests/integration/test_stream_to_minio.py::test_missing_new_balance_for_cash_in_is_old_plus_amount PASSED [ 16%]
-tests/integration/test_stream_to_minio.py::test_complete_rows_pass_through_unchanged PASSED [ 17%]
-tests/integration/test_stream_to_minio.py::test_login_events_are_only_deduplicated PASSED [ 18%]
-tests/integration/test_stream_to_minio.py::test_no_residual_nulls_in_financial_columns_after_single_fault PASSED [ 18%]
-tests/integration/test_stream_to_minio.py::test_imputed_rows_satisfy_balance_arithmetic PASSED [ 19%]
-tests/integration/test_stream_to_minio.py::test_batch_with_fully_null_financial_column_is_cleaned[amount] PASSED [ 20%]
-tests/integration/test_stream_to_minio.py::test_batch_with_fully_null_financial_column_is_cleaned[oldbalanceOrg] PASSED [ 20%]
-tests/integration/test_stream_to_minio.py::test_batch_with_fully_null_financial_column_is_cleaned[newbalanceOrig] PASSED [ 21%]
-tests/unit/batch_layer/test_anomaly_model.py::test_score_is_distance_to_nearest_center PASSED [ 22%]
-tests/unit/batch_layer/test_anomaly_model.py::test_unusual_transaction_has_the_highest_score PASSED [ 23%]
-tests/unit/batch_layer/test_anomaly_model.py::test_saved_model_gives_the_same_scores PASSED [ 23%]
-tests/unit/batch_layer/test_anomaly_model.py::test_alert_comes_from_rule_or_threshold PASSED [ 24%]
-tests/unit/batch_layer/test_clean_stream_data.py::test_exact_duplicates_are_removed PASSED [ 25%]
-tests/unit/batch_layer/test_clean_stream_data.py::test_missing_amount_is_absolute_balance_difference[CASH_OUT-1000.0-400.0-600.0] PASSED [ 25%]
-tests/unit/batch_layer/test_clean_stream_data.py::test_missing_amount_is_absolute_balance_difference[CASH_IN-400.0-1000.0-600.0] PASSED [ 26%]
-tests/unit/batch_layer/test_clean_stream_data.py::test_missing_amount_is_absolute_balance_difference[PAYMENT-50.0-50.0-0.0] PASSED [ 27%]
-tests/unit/batch_layer/test_clean_stream_data.py::test_missing_old_balance_for_outflow_is_new_plus_amount[CASH_OUT] PASSED [ 27%]
-tests/unit/batch_layer/test_clean_stream_data.py::test_missing_old_balance_for_outflow_is_new_plus_amount[PAYMENT] PASSED [ 28%]
-tests/unit/batch_layer/test_clean_stream_data.py::test_missing_old_balance_for_outflow_is_new_plus_amount[TRANSFER] PASSED [ 29%]
-tests/unit/batch_layer/test_clean_stream_data.py::test_missing_old_balance_for_cash_in_is_new_minus_amount PASSED [ 30%]
-tests/unit/batch_layer/test_clean_stream_data.py::test_missing_new_balance_for_outflow_is_old_minus_amount[CASH_OUT] PASSED [ 30%]
-tests/unit/batch_layer/test_clean_stream_data.py::test_missing_new_balance_for_outflow_is_old_minus_amount[PAYMENT] PASSED [ 31%]
-tests/unit/batch_layer/test_clean_stream_data.py::test_missing_new_balance_for_outflow_is_old_minus_amount[TRANSFER] PASSED [ 32%]
-tests/unit/batch_layer/test_clean_stream_data.py::test_missing_new_balance_for_cash_in_is_old_plus_amount PASSED [ 32%]
-tests/unit/batch_layer/test_clean_stream_data.py::test_complete_rows_pass_through_unchanged PASSED [ 33%]
-tests/unit/batch_layer/test_clean_stream_data.py::test_login_events_are_only_deduplicated PASSED [ 34%]
-tests/unit/batch_layer/test_clean_stream_data.py::test_no_residual_nulls_in_financial_columns_after_single_fault PASSED [ 34%]
-tests/unit/batch_layer/test_clean_stream_data.py::test_imputed_rows_satisfy_balance_arithmetic PASSED [ 35%]
-tests/unit/batch_layer/test_clean_stream_data.py::test_batch_with_fully_null_financial_column_is_cleaned[amount] PASSED [ 36%]
-tests/unit/batch_layer/test_clean_stream_data.py::test_batch_with_fully_null_financial_column_is_cleaned[oldbalanceOrg] PASSED [ 37%]
-tests/unit/batch_layer/test_clean_stream_data.py::test_batch_with_fully_null_financial_column_is_cleaned[newbalanceOrig] PASSED [ 37%]
-tests/unit/batch_layer/test_historical_pipeline.py::test_validate_data_missing_columns PASSED [ 38%]
-tests/unit/batch_layer/test_historical_pipeline.py::test_engineer_features PASSED [ 39%]
-tests/unit/batch_layer/test_historical_pipeline.py::test_engineer_features_zero_balance PASSED [ 39%]
-tests/unit/batch_layer/test_historical_pipeline.py::test_aggregate_data PASSED [ 40%]
-tests/unit/batch_layer/test_initial_model.py::test_initial_model_metadata_is_complete PASSED [ 41%]
-tests/unit/batch_layer/test_initial_model.py::test_initial_model_loads_with_all_stages PASSED [ 41%]
-tests/unit/batch_layer/test_model_features.py::test_rule_flags_only_emptied_accounts PASSED [ 42%]
-tests/unit/batch_layer/test_model_features.py::test_rule_tolerance_grows_with_balance PASSED [ 43%]
-tests/unit/batch_layer/test_model_features.py::test_rows_with_missing_balance_are_dropped PASSED [ 44%]
-tests/unit/batch_layer/test_model_features.py::test_log_transform_keeps_original_amount PASSED [ 44%]
-tests/unit/batch_layer/test_model_features.py::test_negative_balance_is_treated_as_zero PASSED [ 45%]
-tests/unit/batch_layer/test_model_features.py::test_pipeline_creates_numeric_and_type_features PASSED [ 46%]
-tests/unit/batch_layer/test_model_registry.py::test_next_version[keys0-1.0.0] PASSED [ 46%]
-tests/unit/batch_layer/test_model_registry.py::test_next_version[keys1-2.0.0] PASSED [ 47%]
-tests/unit/batch_layer/test_model_registry.py::test_next_version[keys2-2.1.0] PASSED [ 48%]
-tests/unit/batch_layer/test_model_registry.py::test_next_version[keys3-2.11.0] PASSED [ 48%]
-tests/unit/batch_layer/test_model_registry.py::test_champion_is_none_in_empty_bucket PASSED [ 49%]
-tests/unit/batch_layer/test_model_registry.py::test_only_promote_changes_the_champion PASSED [ 50%]
-tests/unit/batch_layer/test_model_registry.py::test_get_latest_returns_the_newest_saved_version PASSED [ 51%]
-tests/unit/batch_layer/test_model_to_minio.py::test_model_folder_is_uploaded_under_model_key PASSED [ 51%]
-tests/unit/batch_layer/test_model_to_minio.py::test_initial_model_becomes_champion_only_when_needed[no-champion] PASSED [ 52%]
-tests/unit/batch_layer/test_model_to_minio.py::test_initial_model_becomes_champion_only_when_needed[old-svm-champion] PASSED [ 53%]
-tests/unit/batch_layer/test_model_to_minio.py::test_initial_model_becomes_champion_only_when_needed[retrained-champion] PASSED [ 53%]
-tests/unit/batch_layer/test_model_to_minio.py::test_missing_metadata_is_reported PASSED [ 54%]
-tests/unit/batch_layer/test_model_utils.py::test_split_keeps_validation_and_test_out_of_training PASSED [ 55%]
-tests/unit/batch_layer/test_model_utils.py::test_split_without_new_batches_uses_historical_only PASSED [ 55%]
-tests/unit/batch_layer/test_model_utils.py::test_historical_fraction_samples_only_historical_training PASSED [ 56%]
-tests/unit/batch_layer/test_model_utils.py::test_calculate_metrics PASSED [ 57%]
-tests/unit/batch_layer/test_model_utils.py::test_is_not_worse[2-30-True] PASSED [ 58%]
-tests/unit/batch_layer/test_model_utils.py::test_is_not_worse[2-36-True] PASSED [ 58%]
-tests/unit/batch_layer/test_model_utils.py::test_is_not_worse[2-37-False] PASSED [ 59%]
-tests/unit/batch_layer/test_model_utils.py::test_is_not_worse[3-10-False] PASSED [ 60%]
-tests/unit/batch_layer/test_model_utils.py::test_is_not_worse[0-30-True] PASSED [ 60%]
-tests/unit/batch_layer/test_retrain_model.py::test_new_batches_have_no_duplicates PASSED [ 61%]
-tests/unit/batch_layer/test_retrain_model.py::test_missing_batches_are_allowed PASSED [ 62%]
-tests/unit/batch_layer/test_retrain_model.py::test_historical_only_skips_new_batches[True-None] PASSED [ 62%]
-tests/unit/batch_layer/test_retrain_model.py::test_historical_only_skips_new_batches[False-new batches] PASSED [ 63%]
-tests/unit/batch_layer/test_retrain_model.py::test_training_is_skipped_without_new_data[None-options0-True] PASSED [ 64%]
-tests/unit/batch_layer/test_retrain_model.py::test_training_is_skipped_without_new_data[1-options1-True] PASSED [ 65%]
-tests/unit/batch_layer/test_retrain_model.py::test_training_is_skipped_without_new_data[2-options2-False] PASSED [ 65%]
-tests/unit/batch_layer/test_retrain_model.py::test_training_is_skipped_without_new_data[2-options3-True] PASSED [ 66%]
-tests/unit/batch_layer/test_retrain_model.py::test_training_is_skipped_without_new_data[2-options4-True] PASSED [ 67%]
-tests/unit/batch_layer/test_retrain_model.py::test_champion_of_another_type_is_not_replaced[None-True] PASSED [ 67%]
-tests/unit/batch_layer/test_retrain_model.py::test_champion_of_another_type_is_not_replaced[champion1-False] PASSED [ 68%]
-tests/unit/dashboard/test_dashboard_logic.py::test_alert_queue_ranks_within_step_and_marks_capacity PASSED [ 69%]
-tests/unit/dashboard/test_dashboard_logic.py::test_alert_queue_pending_only_puts_capacity_first PASSED [ 69%]
-tests/unit/dashboard/test_dashboard_logic.py::test_capacity_and_decision_summaries PASSED [ 70%]
-tests/unit/dashboard/test_dashboard_logic.py::test_login_summary_flags_takeover_pattern PASSED [ 71%]
-tests/unit/dashboard/test_dashboard_logic.py::test_live_series_zero_fills_missing_steps PASSED [ 72%]
-tests/unit/dashboard/test_dashboard_logic.py::test_fake_step_matches_schema_and_threshold PASSED [ 72%]
-tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_split_is_exhaustive_and_disjoint PASSED [ 73%]
-tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_split_step_itself_belongs_to_batch PASSED [ 74%]
-tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_event_time_is_derived_from_step PASSED [ 74%]
-tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_input_frame_is_not_mutated PASSED [ 75%]
-tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_split_step_boundaries[0-0] PASSED [ 76%]
-tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_split_step_boundaries[499-3] PASSED [ 76%]
-tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_split_step_boundaries[743-12] PASSED [ 77%]
-tests/unit/generator/test_prepare_data.py::TestSelectAccounts::test_first_step_and_count_per_account PASSED [ 78%]
-tests/unit/generator/test_prepare_data.py::TestSelectAccounts::test_subsample_returns_requested_number_of_accounts PASSED [ 79%]
-tests/unit/generator/test_prepare_data.py::TestSampleDeviceProfiles::test_each_account_gets_one_complete_known_profile PASSED [ 79%]
-tests/unit/generator/test_prepare_data.py::TestSampleDeviceProfiles::test_device_ids_are_unique_and_sequential PASSED [ 80%]
-tests/unit/generator/test_prepare_data.py::TestSampleDeviceProfiles::test_device_type_shares_follow_reference_distribution PASSED [ 81%]
-tests/unit/generator/test_prepare_data.py::TestSampleDeviceProfiles::test_raises_when_no_complete_profile_exists PASSED [ 81%]
-tests/unit/generator/test_prepare_data.py::TestAssignLoginScenarios::test_values_come_from_documented_domains PASSED [ 82%]
-tests/unit/generator/test_prepare_data.py::TestAssignLoginScenarios::test_shares_match_documented_mix PASSED [ 83%]
-tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_output_schema PASSED [ 83%]
-tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_accounts_starting_at_or_before_split_plus_one_are_skipped PASSED [ 84%]
-tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_event_sequence_matches_login_scenario PASSED [ 85%]
+tests/integration/test_cassandra_ttl.py::test_table_ttl_configuration[transactions_by_step-1800] PASSED [  3%]
+tests/integration/test_cassandra_ttl.py::test_table_ttl_configuration[login_events_by_account-3600] PASSED [  3%]
+tests/integration/test_cassandra_ttl.py::test_table_ttl_configuration[alerts_by_step-0] PASSED [  4%]
+tests/integration/test_cassandra_ttl.py::test_table_ttl_configuration[transaction_stats_by_step-0] PASSED [  5%]
+tests/integration/test_cassandra_ttl.py::test_table_ttl_configuration[login_stats_by_step-0] PASSED [  5%]
+tests/integration/test_cassandra_ttl.py::test_table_ttl_configuration[recipient_profiles-0] PASSED [  6%]
+tests/integration/test_cassandra_ttl.py::test_table_ttl_configuration[model_runs-0] PASSED [  7%]
+tests/integration/test_cassandra_ttl.py::test_table_ttl_configuration[anomaly_stats_by_step-0] PASSED [  7%]
+tests/integration/test_cassandra_ttl.py::test_records_expire_automatically PASSED [  8%]
+tests/integration/test_kafka_topics.py::test_required_topics_exist PASSED [  9%]
+tests/integration/test_kafka_topics.py::test_topics_have_three_partitions PASSED [  9%]
+tests/integration/test_minio_setup.py::test_required_buckets_exist PASSED [ 10%]
+tests/integration/test_minio_setup.py::test_historical_dataset_is_uploaded PASSED [ 11%]
+tests/integration/test_retrain_model_dag.py::test_dag_file_imports_without_errors PASSED [ 11%]
+tests/integration/test_retrain_model_dag.py::test_dag_has_one_task_without_retries PASSED [ 12%]
+tests/integration/test_retrain_model_dag.py::test_dag_runs_twice_a_day_one_run_at_a_time PASSED [ 13%]
+tests/integration/test_retrain_model_dag.py::test_retraining_code_is_available_in_airflow PASSED [ 13%]
+tests/integration/test_stream_to_minio.py::test_exact_duplicates_are_removed PASSED [ 14%]
+tests/integration/test_stream_to_minio.py::test_missing_amount_is_absolute_balance_difference[CASH_OUT-1000.0-400.0-600.0] PASSED [ 15%]
+tests/integration/test_stream_to_minio.py::test_missing_amount_is_absolute_balance_difference[CASH_IN-400.0-1000.0-600.0] PASSED [ 15%]
+tests/integration/test_stream_to_minio.py::test_missing_amount_is_absolute_balance_difference[PAYMENT-50.0-50.0-0.0] PASSED [ 16%]
+tests/integration/test_stream_to_minio.py::test_missing_old_balance_for_outflow_is_new_plus_amount[CASH_OUT] PASSED [ 17%]
+tests/integration/test_stream_to_minio.py::test_missing_old_balance_for_outflow_is_new_plus_amount[PAYMENT] PASSED [ 17%]
+tests/integration/test_stream_to_minio.py::test_missing_old_balance_for_outflow_is_new_plus_amount[TRANSFER] PASSED [ 18%]
+tests/integration/test_stream_to_minio.py::test_missing_old_balance_for_cash_in_is_new_minus_amount PASSED [ 19%]
+tests/integration/test_stream_to_minio.py::test_missing_new_balance_for_outflow_is_old_minus_amount[CASH_OUT] PASSED [ 19%]
+tests/integration/test_stream_to_minio.py::test_missing_new_balance_for_outflow_is_old_minus_amount[PAYMENT] PASSED [ 20%]
+tests/integration/test_stream_to_minio.py::test_missing_new_balance_for_outflow_is_old_minus_amount[TRANSFER] PASSED [ 21%]
+tests/integration/test_stream_to_minio.py::test_missing_new_balance_for_cash_in_is_old_plus_amount PASSED [ 21%]
+tests/integration/test_stream_to_minio.py::test_complete_rows_pass_through_unchanged PASSED [ 22%]
+tests/integration/test_stream_to_minio.py::test_login_events_are_only_deduplicated PASSED [ 23%]
+tests/integration/test_stream_to_minio.py::test_no_residual_nulls_in_financial_columns_after_single_fault PASSED [ 23%]
+tests/integration/test_stream_to_minio.py::test_imputed_rows_satisfy_balance_arithmetic PASSED [ 24%]
+tests/integration/test_stream_to_minio.py::test_batch_with_fully_null_financial_column_is_cleaned[amount] PASSED [ 25%]
+tests/integration/test_stream_to_minio.py::test_batch_with_fully_null_financial_column_is_cleaned[oldbalanceOrg] PASSED [ 25%]
+tests/integration/test_stream_to_minio.py::test_batch_with_fully_null_financial_column_is_cleaned[newbalanceOrig] PASSED [ 26%]
+tests/unit/batch_layer/test_anomaly_model.py::test_score_is_distance_to_nearest_center PASSED [ 26%]
+tests/unit/batch_layer/test_anomaly_model.py::test_unusual_transaction_has_the_highest_score PASSED [ 27%]
+tests/unit/batch_layer/test_anomaly_model.py::test_saved_model_gives_the_same_scores PASSED [ 28%]
+tests/unit/batch_layer/test_anomaly_model.py::test_alert_comes_from_rule_or_threshold PASSED [ 28%]
+tests/unit/batch_layer/test_clean_stream_data.py::test_exact_duplicates_are_removed PASSED [ 29%]
+tests/unit/batch_layer/test_clean_stream_data.py::test_missing_amount_is_absolute_balance_difference[CASH_OUT-1000.0-400.0-600.0] PASSED [ 30%]
+tests/unit/batch_layer/test_clean_stream_data.py::test_missing_amount_is_absolute_balance_difference[CASH_IN-400.0-1000.0-600.0] PASSED [ 30%]
+tests/unit/batch_layer/test_clean_stream_data.py::test_missing_amount_is_absolute_balance_difference[PAYMENT-50.0-50.0-0.0] PASSED [ 31%]
+tests/unit/batch_layer/test_clean_stream_data.py::test_missing_old_balance_for_outflow_is_new_plus_amount[CASH_OUT] PASSED [ 32%]
+tests/unit/batch_layer/test_clean_stream_data.py::test_missing_old_balance_for_outflow_is_new_plus_amount[PAYMENT] PASSED [ 32%]
+tests/unit/batch_layer/test_clean_stream_data.py::test_missing_old_balance_for_outflow_is_new_plus_amount[TRANSFER] PASSED [ 33%]
+tests/unit/batch_layer/test_clean_stream_data.py::test_missing_old_balance_for_cash_in_is_new_minus_amount PASSED [ 34%]
+tests/unit/batch_layer/test_clean_stream_data.py::test_missing_new_balance_for_outflow_is_old_minus_amount[CASH_OUT] PASSED [ 34%]
+tests/unit/batch_layer/test_clean_stream_data.py::test_missing_new_balance_for_outflow_is_old_minus_amount[PAYMENT] PASSED [ 35%]
+tests/unit/batch_layer/test_clean_stream_data.py::test_missing_new_balance_for_outflow_is_old_minus_amount[TRANSFER] PASSED [ 36%]
+tests/unit/batch_layer/test_clean_stream_data.py::test_missing_new_balance_for_cash_in_is_old_plus_amount PASSED [ 36%]
+tests/unit/batch_layer/test_clean_stream_data.py::test_complete_rows_pass_through_unchanged PASSED [ 37%]
+tests/unit/batch_layer/test_clean_stream_data.py::test_login_events_are_only_deduplicated PASSED [ 38%]
+tests/unit/batch_layer/test_clean_stream_data.py::test_no_residual_nulls_in_financial_columns_after_single_fault PASSED [ 38%]
+tests/unit/batch_layer/test_clean_stream_data.py::test_imputed_rows_satisfy_balance_arithmetic PASSED [ 39%]
+tests/unit/batch_layer/test_clean_stream_data.py::test_batch_with_fully_null_financial_column_is_cleaned[amount] PASSED [ 40%]
+tests/unit/batch_layer/test_clean_stream_data.py::test_batch_with_fully_null_financial_column_is_cleaned[oldbalanceOrg] PASSED [ 40%]
+tests/unit/batch_layer/test_clean_stream_data.py::test_batch_with_fully_null_financial_column_is_cleaned[newbalanceOrig] PASSED [ 41%]
+tests/unit/batch_layer/test_historical_pipeline.py::test_validate_data_missing_columns PASSED [ 42%]
+tests/unit/batch_layer/test_historical_pipeline.py::test_engineer_features PASSED [ 42%]
+tests/unit/batch_layer/test_historical_pipeline.py::test_engineer_features_zero_balance PASSED [ 43%]
+tests/unit/batch_layer/test_historical_pipeline.py::test_aggregate_data PASSED [ 44%]
+tests/unit/batch_layer/test_initial_model.py::test_initial_model_metadata_is_complete PASSED [ 44%]
+tests/unit/batch_layer/test_initial_model.py::test_initial_model_loads_with_all_stages PASSED [ 45%]
+tests/unit/batch_layer/test_model_features.py::test_rule_flags_only_emptied_accounts PASSED [ 46%]
+tests/unit/batch_layer/test_model_features.py::test_rule_tolerance_grows_with_balance PASSED [ 46%]
+tests/unit/batch_layer/test_model_features.py::test_rows_with_missing_balance_are_dropped PASSED [ 47%]
+tests/unit/batch_layer/test_model_features.py::test_log_transform_keeps_original_amount PASSED [ 48%]
+tests/unit/batch_layer/test_model_features.py::test_negative_balance_is_treated_as_zero PASSED [ 48%]
+tests/unit/batch_layer/test_model_features.py::test_pipeline_creates_numeric_and_type_features PASSED [ 49%]
+tests/unit/batch_layer/test_model_registry.py::test_next_version[keys0-1.0.0] PASSED [ 50%]
+tests/unit/batch_layer/test_model_registry.py::test_next_version[keys1-2.0.0] PASSED [ 50%]
+tests/unit/batch_layer/test_model_registry.py::test_next_version[keys2-2.1.0] PASSED [ 51%]
+tests/unit/batch_layer/test_model_registry.py::test_next_version[keys3-2.11.0] PASSED [ 51%]
+tests/unit/batch_layer/test_model_registry.py::test_champion_is_none_in_empty_bucket PASSED [ 52%]
+tests/unit/batch_layer/test_model_registry.py::test_only_promote_changes_the_champion PASSED [ 53%]
+tests/unit/batch_layer/test_model_registry.py::test_get_latest_returns_the_newest_saved_version PASSED [ 53%]
+tests/unit/batch_layer/test_model_to_minio.py::test_model_folder_is_uploaded_under_model_key PASSED [ 54%]
+tests/unit/batch_layer/test_model_to_minio.py::test_initial_model_becomes_champion_only_when_needed[no-champion] PASSED [ 55%]
+tests/unit/batch_layer/test_model_to_minio.py::test_initial_model_becomes_champion_only_when_needed[old-svm-champion] PASSED [ 55%]
+tests/unit/batch_layer/test_model_to_minio.py::test_initial_model_becomes_champion_only_when_needed[retrained-champion] PASSED [ 56%]
+tests/unit/batch_layer/test_model_to_minio.py::test_missing_metadata_is_reported PASSED [ 57%]
+tests/unit/batch_layer/test_model_utils.py::test_split_keeps_validation_and_test_out_of_training PASSED [ 57%]
+tests/unit/batch_layer/test_model_utils.py::test_split_without_new_batches_uses_historical_only PASSED [ 58%]
+tests/unit/batch_layer/test_model_utils.py::test_historical_fraction_samples_only_historical_training PASSED [ 59%]
+tests/unit/batch_layer/test_model_utils.py::test_calculate_metrics PASSED [ 59%]
+tests/unit/batch_layer/test_model_utils.py::test_is_not_worse[2-30-True] PASSED [ 60%]
+tests/unit/batch_layer/test_model_utils.py::test_is_not_worse[2-36-True] PASSED [ 61%]
+tests/unit/batch_layer/test_model_utils.py::test_is_not_worse[2-37-False] PASSED [ 61%]
+tests/unit/batch_layer/test_model_utils.py::test_is_not_worse[3-10-False] PASSED [ 62%]
+tests/unit/batch_layer/test_model_utils.py::test_is_not_worse[0-30-True] PASSED [ 63%]
+tests/unit/batch_layer/test_retrain_model.py::test_new_batches_have_no_duplicates PASSED [ 63%]
+tests/unit/batch_layer/test_retrain_model.py::test_missing_batches_are_allowed PASSED [ 64%]
+tests/unit/batch_layer/test_retrain_model.py::test_historical_only_skips_new_batches[True-None] PASSED [ 65%]
+tests/unit/batch_layer/test_retrain_model.py::test_historical_only_skips_new_batches[False-new batches] PASSED [ 65%]
+tests/unit/batch_layer/test_retrain_model.py::test_training_is_skipped_without_new_data[None-options0-True] PASSED [ 66%]
+tests/unit/batch_layer/test_retrain_model.py::test_training_is_skipped_without_new_data[1-options1-True] PASSED [ 67%]
+tests/unit/batch_layer/test_retrain_model.py::test_training_is_skipped_without_new_data[2-options2-False] PASSED [ 67%]
+tests/unit/batch_layer/test_retrain_model.py::test_training_is_skipped_without_new_data[2-options3-True] PASSED [ 68%]
+tests/unit/batch_layer/test_retrain_model.py::test_training_is_skipped_without_new_data[2-options4-True] PASSED [ 69%]
+tests/unit/batch_layer/test_retrain_model.py::test_champion_of_another_type_is_not_replaced[None-True] PASSED [ 69%]
+tests/unit/batch_layer/test_retrain_model.py::test_champion_of_another_type_is_not_replaced[champion1-False] PASSED [ 70%]
+tests/unit/dashboard/test_dashboard_logic.py::test_alert_queue_ranks_within_step_and_marks_capacity PASSED [ 71%]
+tests/unit/dashboard/test_dashboard_logic.py::test_alert_queue_pending_only_puts_capacity_first PASSED [ 71%]
+tests/unit/dashboard/test_dashboard_logic.py::test_capacity_and_decision_summaries PASSED [ 72%]
+tests/unit/dashboard/test_dashboard_logic.py::test_login_summary_flags_takeover_pattern PASSED [ 73%]
+tests/unit/dashboard/test_dashboard_logic.py::test_live_series_zero_fills_missing_steps PASSED [ 73%]
+tests/unit/dashboard/test_dashboard_logic.py::test_fake_step_matches_schema_and_threshold PASSED [ 74%]
+tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_split_is_exhaustive_and_disjoint PASSED [ 75%]
+tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_split_step_itself_belongs_to_batch PASSED [ 75%]
+tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_event_time_is_derived_from_step PASSED [ 76%]
+tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_input_frame_is_not_mutated PASSED [ 76%]
+tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_split_step_boundaries[0-0] PASSED [ 77%]
+tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_split_step_boundaries[499-3] PASSED [ 78%]
+tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_split_step_boundaries[743-12] PASSED [ 78%]
+tests/unit/generator/test_prepare_data.py::TestSelectAccounts::test_first_step_and_count_per_account PASSED [ 79%]
+tests/unit/generator/test_prepare_data.py::TestSelectAccounts::test_subsample_returns_requested_number_of_accounts PASSED [ 80%]
+tests/unit/generator/test_prepare_data.py::TestSampleDeviceProfiles::test_each_account_gets_one_complete_known_profile PASSED [ 80%]
+tests/unit/generator/test_prepare_data.py::TestSampleDeviceProfiles::test_device_ids_are_unique_and_sequential PASSED [ 81%]
+tests/unit/generator/test_prepare_data.py::TestSampleDeviceProfiles::test_device_type_shares_follow_reference_distribution PASSED [ 82%]
+tests/unit/generator/test_prepare_data.py::TestSampleDeviceProfiles::test_raises_when_no_complete_profile_exists PASSED [ 82%]
+tests/unit/generator/test_prepare_data.py::TestAssignLoginScenarios::test_values_come_from_documented_domains PASSED [ 83%]
+tests/unit/generator/test_prepare_data.py::TestAssignLoginScenarios::test_shares_match_documented_mix PASSED [ 84%]
+tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_output_schema PASSED [ 84%]
+tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_accounts_starting_at_or_before_split_plus_one_are_skipped PASSED [ 85%]
+tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_event_sequence_matches_login_scenario PASSED [ 86%]
 tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_events_lie_between_split_and_first_transaction PASSED [ 86%]
-tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_short_activity_events_fall_in_near_window PASSED [ 86%]
-tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_gaps_between_events_respect_scenario_limits PASSED [ 87%]
+tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_short_activity_events_fall_in_near_window PASSED [ 87%]
+tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_gaps_between_events_respect_scenario_limits PASSED [ 88%]
 tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_step_and_second_offset_are_consistent_with_event_time PASSED [ 88%]
-tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_device_profile_is_copied_and_renamed PASSED [ 88%]
-tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_output_is_sorted_by_event_time PASSED [ 89%]
+tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_device_profile_is_copied_and_renamed PASSED [ 89%]
+tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_output_is_sorted_by_event_time PASSED [ 90%]
 tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_account_with_one_hour_window_uses_that_hour PASSED [ 90%]
-tests/unit/generator/test_prepare_data.py::test_save_data_writes_three_parquet_files PASSED [ 90%]
-tests/unit/generator/test_prepare_data.py::test_generation_is_deterministic_under_project_seed PASSED [ 91%]
+tests/unit/generator/test_prepare_data.py::test_save_data_writes_three_parquet_files PASSED [ 91%]
+tests/unit/generator/test_prepare_data.py::test_generation_is_deterministic_under_project_seed PASSED [ 92%]
 tests/unit/generator/test_stream_generator.py::test_check_data_path_accepts_only_parquet PASSED [ 92%]
 tests/unit/generator/test_stream_generator.py::test_take_next_stream_filters_current_step PASSED [ 93%]
-tests/unit/generator/test_stream_generator.py::test_data_corruption_conserves_rows_and_stores_delayed_ones PASSED [ 93%]
+tests/unit/generator/test_stream_generator.py::test_data_corruption_conserves_rows_and_stores_delayed_ones PASSED [ 94%]
 tests/unit/generator/test_stream_generator.py::test_fault_rates_match_documented_values PASSED [ 94%]
 tests/unit/generator/test_stream_generator.py::test_produce_replays_every_row_once_in_step_order PASSED [ 95%]
-tests/unit/generator/test_stream_generator.py::test_delayed_row_is_re_emitted_in_the_following_step PASSED [ 95%]
+tests/unit/generator/test_stream_generator.py::test_delayed_row_is_re_emitted_in_the_following_step PASSED [ 96%]
 tests/unit/speed_layer/test_model_loader.py::test_no_usable_champion_returns_none[no-champion] PASSED [ 96%]
 tests/unit/speed_layer/test_model_loader.py::test_no_usable_champion_returns_none[svm-champion] PASSED [ 97%]
-tests/unit/speed_layer/test_model_loader.py::test_champion_is_loaded_once_and_cached PASSED [ 97%]
+tests/unit/speed_layer/test_model_loader.py::test_champion_is_loaded_once_and_cached PASSED [ 98%]
 tests/unit/speed_layer/test_model_loader.py::test_new_champion_is_loaded_after_promotion PASSED [ 98%]
 tests/unit/speed_layer/test_prediction.py::test_without_champion_rows_are_kept_unscored PASSED [ 99%]
 tests/unit/speed_layer/test_prediction.py::test_champion_scores_complete_rows_and_keeps_incomplete PASSED [100%]
@@ -153,17 +163,247 @@ tests/unit/speed_layer/test_prediction.py::test_champion_scores_complete_rows_an
 =============================== warnings summary ===============================
 tests/integration/test_stream_to_minio.py: 76 warnings
 tests/unit/batch_layer/test_clean_stream_data.py: 76 warnings
-  /Users/juliakruk/Desktop/sem9/big_data/project/big-data-analytics/.venv/lib/python3.12/site-packages/pyspark/sql/pandas/utils.py:37: DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
+  /Users/nadiaserafin/projects/data science/sem 2/big data analytics/big-data-analytics/.venv/lib/python3.12/site-packages/pyspark/sql/pandas/utils.py:37: DeprecationWarning: distutils Version classes are deprecated. Use packaging.version instead.
     if LooseVersion(pandas.__version__) < LooseVersion(minimum_pandas_version):
 
 tests/integration/test_stream_to_minio.py: 246 warnings
 tests/unit/batch_layer/test_clean_stream_data.py: 246 warnings
-  /Users/juliakruk/Desktop/sem9/big_data/project/big-data-analytics/.venv/lib/python3.12/site-packages/pyspark/sql/pandas/conversion.py:485: DeprecationWarning: is_datetime64tz_dtype is deprecated and will be removed in a future version. Check `isinstance(dtype, pd.DatetimeTZDtype)` instead.
+  /Users/nadiaserafin/projects/data science/sem 2/big data analytics/big-data-analytics/.venv/lib/python3.12/site-packages/pyspark/sql/pandas/conversion.py:485: DeprecationWarning: is_datetime64tz_dtype is deprecated and will be removed in a future version. Check `isinstance(dtype, pd.DatetimeTZDtype)` instead.
     if should_localize and is_datetime64tz_dtype(s.dtype) and s.dt.tz is not None:
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+___________ test_table_ttl_configuration[transactions_by_step-1800] ____________
+------------------------------ Captured log setup ------------------------------
+WARNING  cassandra.cluster:conftest.py:103 Cluster.__init__ called with contact_points specified, but no load_balancing_policy. In the next major version, this will raise an error; please specify a load-balancing policy. (contact_points = ['localhost'], lbp = None)
+WARNING  cassandra.cluster:conftest.py:108 Downgrading core protocol version from 66 to 65 for ::1:9042. To avoid this, it is best practice to explicitly set Cluster(protocol_version) to the version supported by your cluster. https://docs.datastax.com/en/developer/python-driver/latest/api/cassandra/cluster.html#cassandra.cluster.Cluster.protocol_version
+WARNING  cassandra.cluster:conftest.py:108 Downgrading core protocol version from 65 to 5 for ::1:9042. To avoid this, it is best practice to explicitly set Cluster(protocol_version) to the version supported by your cluster. https://docs.datastax.com/en/developer/python-driver/latest/api/cassandra/cluster.html#cassandra.cluster.Cluster.protocol_version
+----------------------------- Captured stdout call -----------------------------
+transactions_by_step: TTL=1800s (expected 1800s)
+__________ test_table_ttl_configuration[login_events_by_account-3600] __________
+----------------------------- Captured stdout call -----------------------------
+login_events_by_account: TTL=3600s (expected 3600s)
+________________ test_table_ttl_configuration[alerts_by_step-0] ________________
+----------------------------- Captured stdout call -----------------------------
+alerts_by_step: TTL=0s (expected 0s)
+__________ test_table_ttl_configuration[transaction_stats_by_step-0] ___________
+----------------------------- Captured stdout call -----------------------------
+transaction_stats_by_step: TTL=0s (expected 0s)
+_____________ test_table_ttl_configuration[login_stats_by_step-0] ______________
+----------------------------- Captured stdout call -----------------------------
+login_stats_by_step: TTL=0s (expected 0s)
+______________ test_table_ttl_configuration[recipient_profiles-0] ______________
+----------------------------- Captured stdout call -----------------------------
+recipient_profiles: TTL=0s (expected 0s)
+__________________ test_table_ttl_configuration[model_runs-0] __________________
+----------------------------- Captured stdout call -----------------------------
+model_runs: TTL=0s (expected 0s)
+____________ test_table_ttl_configuration[anomaly_stats_by_step-0] _____________
+----------------------------- Captured stdout call -----------------------------
+anomaly_stats_by_step: TTL=0s (expected 0s)
+______________________ test_records_expire_automatically _______________________
+----------------------------- Captured stdout call -----------------------------
+Initial TTL: 5s
+Record expired successfully (expected: no rows)
+______________________ test_exact_duplicates_are_removed _______________________
+---------------------------- Captured stderr setup -----------------------------
+26/12/23 13:56:14 WARN Utils: Your hostname, MacBook-Pro-Nadia.local resolves to a loopback address: 127.0.0.1; using 192.168.0.21 instead (on interface en0)
+26/12/23 13:56:14 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/23 13:56:14 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+----------------------------- Captured stderr call -----------------------------
+[Stage 0:>                                                          (0 + 1) / 1]                                                                                
+___________________ test_score_is_distance_to_nearest_center ___________________
+---------------------------- Captured stderr setup -----------------------------
+26/12/23 13:56:19 WARN SparkSession: Using an existing Spark session; only runtime SQL configurations will take effect.
+26/12/23 13:56:21 WARN InstanceBuilder: Failed to load implementation from:dev.ludovic.netlib.blas.JNIBLAS
+26/12/23 13:56:21 WARN InstanceBuilder: Failed to load implementation from:dev.ludovic.netlib.blas.VectorBLAS
+______________________ test_exact_duplicates_are_removed _______________________
+---------------------------- Captured stderr setup -----------------------------
+26/12/23 13:56:25 WARN SparkSession: Using an existing Spark session; only runtime SQL configurations will take effect.
+______________________ test_validate_data_missing_columns ______________________
+---------------------------- Captured stderr setup -----------------------------
+26/12/23 13:56:27 WARN SparkSession: Using an existing Spark session; only runtime SQL configurations will take effect.
+____________________ test_rule_flags_only_emptied_accounts _____________________
+---------------------------- Captured stderr setup -----------------------------
+26/12/23 13:56:30 WARN SparkSession: Using an existing Spark session; only runtime SQL configurations will take effect.
+_____________ test_split_keeps_validation_and_test_out_of_training _____________
+---------------------------- Captured stderr setup -----------------------------
+26/12/23 13:56:31 WARN SparkSession: Using an existing Spark session; only runtime SQL configurations will take effect.
+_____________________ test_new_batches_have_no_duplicates ______________________
+---------------------------- Captured stderr setup -----------------------------
+26/12/23 13:56:31 WARN SparkSession: Using an existing Spark session; only runtime SQL configurations will take effect.
+_______________________ test_missing_batches_are_allowed _______________________
+------------------------------ Captured log call -------------------------------
+WARNING  batch_layer.retrain_model:retrain_model.py:83 No new batches in /private/var/folders/47/pk5hn1dn45x1wrcdnc7ztmw40000gn/T/pytest-of-nadiaserafin/pytest-3/test_missing_batches_are_allow0/missing
+________ test_champion_of_another_type_is_not_replaced[champion1-False] ________
+------------------------------ Captured log call -------------------------------
+WARNING  batch_layer.retrain_model:retrain_model.py:97 Champion 1.0.0 is a different model type and cannot be compared. Use --promote to replace it.
+______________ test_no_usable_champion_returns_none[no-champion] _______________
+------------------------------ Captured log call -------------------------------
+WARNING  speed_layer.model_loader:model_loader.py:27 No champion model yet, transactions are written unscored. Run the retrain_model DAG to train the first model.
+______________ test_no_usable_champion_returns_none[svm-champion] ______________
+------------------------------ Captured log call -------------------------------
+WARNING  speed_layer.model_loader:model_loader.py:33 Champion 1.0.0 has model type None, expected 'spark_kmeans'. Transactions are written unscored until a spark_kmeans model is promoted.
+_________________ test_without_champion_rows_are_kept_unscored _________________
+---------------------------- Captured stderr setup -----------------------------
+26/12/23 13:56:33 WARN SparkSession: Using an existing Spark session; only runtime SQL configurations will take effect.
 test documentation written to docs/tests/test_cases.md
 test documentation written to docs/tests/test_cases.tex
 test documentation written to docs/tests/test_cases_summary.tex
-- Generated html report: file:///Users/juliakruk/Desktop/sem9/big_data/project/big-data-analytics/docs/tests/evidence/pytest_report.html -
-====================== 143 passed, 644 warnings in 25.54s ======================
+- Generated html report: file:///Users/nadiaserafin/projects/data%20science/sem%202/big%20data%20analytics/big-data-analytics/docs/tests/evidence/pytest_report.html -
+=========================== short test summary info ============================
+PASSED tests/integration/test_airflow_dag.py::test_dag_file_imports_without_errors
+PASSED tests/integration/test_airflow_dag.py::test_dag_is_registered
+PASSED tests/integration/test_airflow_dag.py::test_dag_contains_expected_tasks
+PASSED tests/integration/test_airflow_dag.py::test_dag_runs_every_3_minutes
+PASSED tests/integration/test_cassandra_ttl.py::test_table_ttl_configuration[transactions_by_step-1800]
+PASSED tests/integration/test_cassandra_ttl.py::test_table_ttl_configuration[login_events_by_account-3600]
+PASSED tests/integration/test_cassandra_ttl.py::test_table_ttl_configuration[alerts_by_step-0]
+PASSED tests/integration/test_cassandra_ttl.py::test_table_ttl_configuration[transaction_stats_by_step-0]
+PASSED tests/integration/test_cassandra_ttl.py::test_table_ttl_configuration[login_stats_by_step-0]
+PASSED tests/integration/test_cassandra_ttl.py::test_table_ttl_configuration[recipient_profiles-0]
+PASSED tests/integration/test_cassandra_ttl.py::test_table_ttl_configuration[model_runs-0]
+PASSED tests/integration/test_cassandra_ttl.py::test_table_ttl_configuration[anomaly_stats_by_step-0]
+PASSED tests/integration/test_cassandra_ttl.py::test_records_expire_automatically
+PASSED tests/integration/test_kafka_topics.py::test_required_topics_exist
+PASSED tests/integration/test_kafka_topics.py::test_topics_have_three_partitions
+PASSED tests/integration/test_minio_setup.py::test_required_buckets_exist
+PASSED tests/integration/test_minio_setup.py::test_historical_dataset_is_uploaded
+PASSED tests/integration/test_retrain_model_dag.py::test_dag_file_imports_without_errors
+PASSED tests/integration/test_retrain_model_dag.py::test_dag_has_one_task_without_retries
+PASSED tests/integration/test_retrain_model_dag.py::test_dag_runs_twice_a_day_one_run_at_a_time
+PASSED tests/integration/test_retrain_model_dag.py::test_retraining_code_is_available_in_airflow
+PASSED tests/integration/test_stream_to_minio.py::test_exact_duplicates_are_removed
+PASSED tests/integration/test_stream_to_minio.py::test_missing_amount_is_absolute_balance_difference[CASH_OUT-1000.0-400.0-600.0]
+PASSED tests/integration/test_stream_to_minio.py::test_missing_amount_is_absolute_balance_difference[CASH_IN-400.0-1000.0-600.0]
+PASSED tests/integration/test_stream_to_minio.py::test_missing_amount_is_absolute_balance_difference[PAYMENT-50.0-50.0-0.0]
+PASSED tests/integration/test_stream_to_minio.py::test_missing_old_balance_for_outflow_is_new_plus_amount[CASH_OUT]
+PASSED tests/integration/test_stream_to_minio.py::test_missing_old_balance_for_outflow_is_new_plus_amount[PAYMENT]
+PASSED tests/integration/test_stream_to_minio.py::test_missing_old_balance_for_outflow_is_new_plus_amount[TRANSFER]
+PASSED tests/integration/test_stream_to_minio.py::test_missing_old_balance_for_cash_in_is_new_minus_amount
+PASSED tests/integration/test_stream_to_minio.py::test_missing_new_balance_for_outflow_is_old_minus_amount[CASH_OUT]
+PASSED tests/integration/test_stream_to_minio.py::test_missing_new_balance_for_outflow_is_old_minus_amount[PAYMENT]
+PASSED tests/integration/test_stream_to_minio.py::test_missing_new_balance_for_outflow_is_old_minus_amount[TRANSFER]
+PASSED tests/integration/test_stream_to_minio.py::test_missing_new_balance_for_cash_in_is_old_plus_amount
+PASSED tests/integration/test_stream_to_minio.py::test_complete_rows_pass_through_unchanged
+PASSED tests/integration/test_stream_to_minio.py::test_login_events_are_only_deduplicated
+PASSED tests/integration/test_stream_to_minio.py::test_no_residual_nulls_in_financial_columns_after_single_fault
+PASSED tests/integration/test_stream_to_minio.py::test_imputed_rows_satisfy_balance_arithmetic
+PASSED tests/integration/test_stream_to_minio.py::test_batch_with_fully_null_financial_column_is_cleaned[amount]
+PASSED tests/integration/test_stream_to_minio.py::test_batch_with_fully_null_financial_column_is_cleaned[oldbalanceOrg]
+PASSED tests/integration/test_stream_to_minio.py::test_batch_with_fully_null_financial_column_is_cleaned[newbalanceOrig]
+PASSED tests/unit/batch_layer/test_anomaly_model.py::test_score_is_distance_to_nearest_center
+PASSED tests/unit/batch_layer/test_anomaly_model.py::test_unusual_transaction_has_the_highest_score
+PASSED tests/unit/batch_layer/test_anomaly_model.py::test_saved_model_gives_the_same_scores
+PASSED tests/unit/batch_layer/test_anomaly_model.py::test_alert_comes_from_rule_or_threshold
+PASSED tests/unit/batch_layer/test_clean_stream_data.py::test_exact_duplicates_are_removed
+PASSED tests/unit/batch_layer/test_clean_stream_data.py::test_missing_amount_is_absolute_balance_difference[CASH_OUT-1000.0-400.0-600.0]
+PASSED tests/unit/batch_layer/test_clean_stream_data.py::test_missing_amount_is_absolute_balance_difference[CASH_IN-400.0-1000.0-600.0]
+PASSED tests/unit/batch_layer/test_clean_stream_data.py::test_missing_amount_is_absolute_balance_difference[PAYMENT-50.0-50.0-0.0]
+PASSED tests/unit/batch_layer/test_clean_stream_data.py::test_missing_old_balance_for_outflow_is_new_plus_amount[CASH_OUT]
+PASSED tests/unit/batch_layer/test_clean_stream_data.py::test_missing_old_balance_for_outflow_is_new_plus_amount[PAYMENT]
+PASSED tests/unit/batch_layer/test_clean_stream_data.py::test_missing_old_balance_for_outflow_is_new_plus_amount[TRANSFER]
+PASSED tests/unit/batch_layer/test_clean_stream_data.py::test_missing_old_balance_for_cash_in_is_new_minus_amount
+PASSED tests/unit/batch_layer/test_clean_stream_data.py::test_missing_new_balance_for_outflow_is_old_minus_amount[CASH_OUT]
+PASSED tests/unit/batch_layer/test_clean_stream_data.py::test_missing_new_balance_for_outflow_is_old_minus_amount[PAYMENT]
+PASSED tests/unit/batch_layer/test_clean_stream_data.py::test_missing_new_balance_for_outflow_is_old_minus_amount[TRANSFER]
+PASSED tests/unit/batch_layer/test_clean_stream_data.py::test_missing_new_balance_for_cash_in_is_old_plus_amount
+PASSED tests/unit/batch_layer/test_clean_stream_data.py::test_complete_rows_pass_through_unchanged
+PASSED tests/unit/batch_layer/test_clean_stream_data.py::test_login_events_are_only_deduplicated
+PASSED tests/unit/batch_layer/test_clean_stream_data.py::test_no_residual_nulls_in_financial_columns_after_single_fault
+PASSED tests/unit/batch_layer/test_clean_stream_data.py::test_imputed_rows_satisfy_balance_arithmetic
+PASSED tests/unit/batch_layer/test_clean_stream_data.py::test_batch_with_fully_null_financial_column_is_cleaned[amount]
+PASSED tests/unit/batch_layer/test_clean_stream_data.py::test_batch_with_fully_null_financial_column_is_cleaned[oldbalanceOrg]
+PASSED tests/unit/batch_layer/test_clean_stream_data.py::test_batch_with_fully_null_financial_column_is_cleaned[newbalanceOrig]
+PASSED tests/unit/batch_layer/test_historical_pipeline.py::test_validate_data_missing_columns
+PASSED tests/unit/batch_layer/test_historical_pipeline.py::test_engineer_features
+PASSED tests/unit/batch_layer/test_historical_pipeline.py::test_engineer_features_zero_balance
+PASSED tests/unit/batch_layer/test_historical_pipeline.py::test_aggregate_data
+PASSED tests/unit/batch_layer/test_initial_model.py::test_initial_model_metadata_is_complete
+PASSED tests/unit/batch_layer/test_initial_model.py::test_initial_model_loads_with_all_stages
+PASSED tests/unit/batch_layer/test_model_features.py::test_rule_flags_only_emptied_accounts
+PASSED tests/unit/batch_layer/test_model_features.py::test_rule_tolerance_grows_with_balance
+PASSED tests/unit/batch_layer/test_model_features.py::test_rows_with_missing_balance_are_dropped
+PASSED tests/unit/batch_layer/test_model_features.py::test_log_transform_keeps_original_amount
+PASSED tests/unit/batch_layer/test_model_features.py::test_negative_balance_is_treated_as_zero
+PASSED tests/unit/batch_layer/test_model_features.py::test_pipeline_creates_numeric_and_type_features
+PASSED tests/unit/batch_layer/test_model_registry.py::test_next_version[keys0-1.0.0]
+PASSED tests/unit/batch_layer/test_model_registry.py::test_next_version[keys1-2.0.0]
+PASSED tests/unit/batch_layer/test_model_registry.py::test_next_version[keys2-2.1.0]
+PASSED tests/unit/batch_layer/test_model_registry.py::test_next_version[keys3-2.11.0]
+PASSED tests/unit/batch_layer/test_model_registry.py::test_champion_is_none_in_empty_bucket
+PASSED tests/unit/batch_layer/test_model_registry.py::test_only_promote_changes_the_champion
+PASSED tests/unit/batch_layer/test_model_registry.py::test_get_latest_returns_the_newest_saved_version
+PASSED tests/unit/batch_layer/test_model_to_minio.py::test_model_folder_is_uploaded_under_model_key
+PASSED tests/unit/batch_layer/test_model_to_minio.py::test_initial_model_becomes_champion_only_when_needed[no-champion]
+PASSED tests/unit/batch_layer/test_model_to_minio.py::test_initial_model_becomes_champion_only_when_needed[old-svm-champion]
+PASSED tests/unit/batch_layer/test_model_to_minio.py::test_initial_model_becomes_champion_only_when_needed[retrained-champion]
+PASSED tests/unit/batch_layer/test_model_to_minio.py::test_missing_metadata_is_reported
+PASSED tests/unit/batch_layer/test_model_utils.py::test_split_keeps_validation_and_test_out_of_training
+PASSED tests/unit/batch_layer/test_model_utils.py::test_split_without_new_batches_uses_historical_only
+PASSED tests/unit/batch_layer/test_model_utils.py::test_historical_fraction_samples_only_historical_training
+PASSED tests/unit/batch_layer/test_model_utils.py::test_calculate_metrics
+PASSED tests/unit/batch_layer/test_model_utils.py::test_is_not_worse[2-30-True]
+PASSED tests/unit/batch_layer/test_model_utils.py::test_is_not_worse[2-36-True]
+PASSED tests/unit/batch_layer/test_model_utils.py::test_is_not_worse[2-37-False]
+PASSED tests/unit/batch_layer/test_model_utils.py::test_is_not_worse[3-10-False]
+PASSED tests/unit/batch_layer/test_model_utils.py::test_is_not_worse[0-30-True]
+PASSED tests/unit/batch_layer/test_retrain_model.py::test_new_batches_have_no_duplicates
+PASSED tests/unit/batch_layer/test_retrain_model.py::test_missing_batches_are_allowed
+PASSED tests/unit/batch_layer/test_retrain_model.py::test_historical_only_skips_new_batches[True-None]
+PASSED tests/unit/batch_layer/test_retrain_model.py::test_historical_only_skips_new_batches[False-new batches]
+PASSED tests/unit/batch_layer/test_retrain_model.py::test_training_is_skipped_without_new_data[None-options0-True]
+PASSED tests/unit/batch_layer/test_retrain_model.py::test_training_is_skipped_without_new_data[1-options1-True]
+PASSED tests/unit/batch_layer/test_retrain_model.py::test_training_is_skipped_without_new_data[2-options2-False]
+PASSED tests/unit/batch_layer/test_retrain_model.py::test_training_is_skipped_without_new_data[2-options3-True]
+PASSED tests/unit/batch_layer/test_retrain_model.py::test_training_is_skipped_without_new_data[2-options4-True]
+PASSED tests/unit/batch_layer/test_retrain_model.py::test_champion_of_another_type_is_not_replaced[None-True]
+PASSED tests/unit/batch_layer/test_retrain_model.py::test_champion_of_another_type_is_not_replaced[champion1-False]
+PASSED tests/unit/dashboard/test_dashboard_logic.py::test_alert_queue_ranks_within_step_and_marks_capacity
+PASSED tests/unit/dashboard/test_dashboard_logic.py::test_alert_queue_pending_only_puts_capacity_first
+PASSED tests/unit/dashboard/test_dashboard_logic.py::test_capacity_and_decision_summaries
+PASSED tests/unit/dashboard/test_dashboard_logic.py::test_login_summary_flags_takeover_pattern
+PASSED tests/unit/dashboard/test_dashboard_logic.py::test_live_series_zero_fills_missing_steps
+PASSED tests/unit/dashboard/test_dashboard_logic.py::test_fake_step_matches_schema_and_threshold
+PASSED tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_split_is_exhaustive_and_disjoint
+PASSED tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_split_step_itself_belongs_to_batch
+PASSED tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_event_time_is_derived_from_step
+PASSED tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_input_frame_is_not_mutated
+PASSED tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_split_step_boundaries[0-0]
+PASSED tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_split_step_boundaries[499-3]
+PASSED tests/unit/generator/test_prepare_data.py::TestPreparePaysim::test_split_step_boundaries[743-12]
+PASSED tests/unit/generator/test_prepare_data.py::TestSelectAccounts::test_first_step_and_count_per_account
+PASSED tests/unit/generator/test_prepare_data.py::TestSelectAccounts::test_subsample_returns_requested_number_of_accounts
+PASSED tests/unit/generator/test_prepare_data.py::TestSampleDeviceProfiles::test_each_account_gets_one_complete_known_profile
+PASSED tests/unit/generator/test_prepare_data.py::TestSampleDeviceProfiles::test_device_ids_are_unique_and_sequential
+PASSED tests/unit/generator/test_prepare_data.py::TestSampleDeviceProfiles::test_device_type_shares_follow_reference_distribution
+PASSED tests/unit/generator/test_prepare_data.py::TestSampleDeviceProfiles::test_raises_when_no_complete_profile_exists
+PASSED tests/unit/generator/test_prepare_data.py::TestAssignLoginScenarios::test_values_come_from_documented_domains
+PASSED tests/unit/generator/test_prepare_data.py::TestAssignLoginScenarios::test_shares_match_documented_mix
+PASSED tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_output_schema
+PASSED tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_accounts_starting_at_or_before_split_plus_one_are_skipped
+PASSED tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_event_sequence_matches_login_scenario
+PASSED tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_events_lie_between_split_and_first_transaction
+PASSED tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_short_activity_events_fall_in_near_window
+PASSED tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_gaps_between_events_respect_scenario_limits
+PASSED tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_step_and_second_offset_are_consistent_with_event_time
+PASSED tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_device_profile_is_copied_and_renamed
+PASSED tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_output_is_sorted_by_event_time
+PASSED tests/unit/generator/test_prepare_data.py::TestGenerateLoginEvents::test_account_with_one_hour_window_uses_that_hour
+PASSED tests/unit/generator/test_prepare_data.py::test_save_data_writes_three_parquet_files
+PASSED tests/unit/generator/test_prepare_data.py::test_generation_is_deterministic_under_project_seed
+PASSED tests/unit/generator/test_stream_generator.py::test_check_data_path_accepts_only_parquet
+PASSED tests/unit/generator/test_stream_generator.py::test_take_next_stream_filters_current_step
+PASSED tests/unit/generator/test_stream_generator.py::test_data_corruption_conserves_rows_and_stores_delayed_ones
+PASSED tests/unit/generator/test_stream_generator.py::test_fault_rates_match_documented_values
+PASSED tests/unit/generator/test_stream_generator.py::test_produce_replays_every_row_once_in_step_order
+PASSED tests/unit/generator/test_stream_generator.py::test_delayed_row_is_re_emitted_in_the_following_step
+PASSED tests/unit/speed_layer/test_model_loader.py::test_no_usable_champion_returns_none[no-champion]
+PASSED tests/unit/speed_layer/test_model_loader.py::test_no_usable_champion_returns_none[svm-champion]
+PASSED tests/unit/speed_layer/test_model_loader.py::test_champion_is_loaded_once_and_cached
+PASSED tests/unit/speed_layer/test_model_loader.py::test_new_champion_is_loaded_after_promotion
+PASSED tests/unit/speed_layer/test_prediction.py::test_without_champion_rows_are_kept_unscored
+PASSED tests/unit/speed_layer/test_prediction.py::test_champion_scores_complete_rows_and_keeps_incomplete
+====================== 152 passed, 644 warnings in 41.88s ======================
