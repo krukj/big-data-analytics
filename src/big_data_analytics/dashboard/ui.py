@@ -34,13 +34,13 @@ def alerts(steps: tuple[int, ...]) -> pd.DataFrame:
     return db.alerts(session(), list(steps))
 
 
-# batch views change only after re-training (every 24 steps)
-@st.cache_data(ttl=300, show_spinner=False)
+# batch views are updated periodically by the batch layer
+@st.cache_data(ttl=config.BATCH_REFRESH_SECONDS, show_spinner=False)
 def transaction_stats(days: tuple[int, ...]) -> pd.DataFrame:
     return db.transaction_stats(session(), list(days))
 
 
-@st.cache_data(ttl=300, show_spinner=False)
+@st.cache_data(ttl=config.BATCH_REFRESH_SECONDS, show_spinner=False)
 def batch_days() -> list[int]:
     return db.batch_days(session())
 

@@ -26,7 +26,8 @@ CREATE TABLE IF NOT EXISTS transactions_by_step (
     scored_at         timestamp,
     is_fraud          boolean,
     PRIMARY KEY ((step), event_time, tx_id)
-) WITH CLUSTERING ORDER BY (event_time DESC, tx_id DESC);
+) WITH CLUSTERING ORDER BY (event_time DESC, tx_id DESC)
+AND default_time_to_live = 1800;
 
 CREATE TABLE IF NOT EXISTS alerts_by_step (
     step              int,
@@ -59,7 +60,8 @@ CREATE TABLE IF NOT EXISTS login_events_by_account (
     device_info       text,
     screen_resolution text,
     PRIMARY KEY ((account_id), event_time, event_id)
-) WITH CLUSTERING ORDER BY (event_time DESC, event_id ASC);
+) WITH CLUSTERING ORDER BY (event_time DESC, event_id ASC)
+AND default_time_to_live = 3600;
 
 
 -- Batch views

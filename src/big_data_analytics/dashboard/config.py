@@ -7,6 +7,8 @@ from big_data_analytics.config import *
 # half of the replay pace R = 10 s, so no step is missed
 REFRESH_SECONDS = int(os.getenv("DASHBOARD_REFRESH_SECONDS", "5"))
 
+BATCH_REFRESH_SECONDS = int(os.getenv("DASHBOARD_BATCH_REFRESH_SECONDS", "180"))
+
 # in steps (1 step = 1 simulated hour).
 DEFAULT_LOOKBACK_STEPS = int(os.getenv("DASHBOARD_LOOKBACK_STEPS", "24"))
 
