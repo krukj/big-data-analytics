@@ -19,7 +19,6 @@ pytestmark = pytest.mark.integration
         ("anomaly_stats_by_step", 0),
     ],
 )
-
 def test_table_ttl_configuration(cassandra_session, table, expected_ttl):
     """Verify the retention policy of Cassandra serving tables.
 
@@ -74,7 +73,9 @@ def test_records_expire_automatically(cassandra_session):
 
     try:
         cassandra_session.execute(f"INSERT INTO {table} (id, value) VALUES (1, 'test')")
-        row = cassandra_session.execute(f"SELECT TTL(value) AS remaining_ttl FROM {table} WHERE id = 1").one()
+        row = cassandra_session.execute(
+            f"SELECT TTL(value) AS remaining_ttl FROM {table} WHERE id = 1"
+        ).one()
 
         assert row is not None
         assert 0 < row.remaining_ttl <= 5
