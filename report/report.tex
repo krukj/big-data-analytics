@@ -30,7 +30,7 @@
     \small Team: philodendron white measure \\
 }
 
-\date{October 2026}
+\date{December 2026}
 
 \begin{document}
 \maketitle
@@ -762,16 +762,6 @@ When a new transaction is processed, the model will assign an anomaly score to i
 Following this approach, the batch layer will be responsible for training the model on historical data and re-training the model periodically on new batches of data. The re-training will be automated and triggered by Apache Airflow.
 In the speed layer predictions for incoming transactions will be made and suspicious transactions will be flagged. 
 
-\section{Planned use of GenAI}
-GenAI tools will be used as a supportive assistance. Specifically, it will be used for:
-\begin{itemize}
-    \item help with research;
-    \item code assistance to explore implementation alternatives;
-    \item styling the dashboard (e.g., CSS);
-    \item debugging potential errors;
-    \item grammar improvement of the report, creating LaTex tables and diagrams.
-\end{itemize}
-
 Links to LLM conversations:
 \begin{itemize}
     \item \href{https://chatgpt.com/share/6af975cb-3cb0-83eb-9d00-6415159ec66b}{Conversation 1}
@@ -782,7 +772,18 @@ Links to LLM conversations:
 
 
 \section{Updates to PM2}
+The updates to the PM2 report include the following changes:
 
+\begin{itemize}
+    \item The system architecture was updated to include the implemented batch and speed layer components.
+    \item Implementation of stream data consumption and preprocessing in the speed layer.
+    \item Several unsupervised anomaly detection models were evaluated, resulting in the selection of a hybrid approach combining the account emptied rule with the K-means model.
+    \item Automated model retraining and model version management were introduced in the batch layer.
+    \item Real-time ML inference was implemented in the speed layer and integrated with Apache Cassandra.
+    \item Cassandra's Time-to-Live (TTL) mechanism was introduced for selected real-time tables.
+    \item The initial Streamlit dashboard was developed.
+    \item The set of automated unit and integration tests was extended to cover the newly implemented components.
+\end{itemize}
 
 \section{Exploratory Data Analysis}
 \label{sec:EDA}
@@ -923,6 +924,7 @@ Additionally the rule only approach still missed a small part of fradulent cases
 Our current system architecture is visualized and described in details in Section~\ref{sec:system_architecture_updated}.
 During PM3 no changes to the system architecture assumptions have been done.
 Speed layer with preprocessing and ML inference along with data preprocessing, saving and automatic model retraining has been implemented.
+A TTL-based retention policy was introduced in Cassandra to distinguish between temporary real-time data and long-term analytical results.
 
 
 \section{Data Preprocessing}
@@ -931,7 +933,7 @@ To prepare transactional and login data batches before uploading them to storage
 \begin{itemize}
     \item duplicate row removal,
     \item data type conversion (transaction amount and balance columns are cast to \texttt{DoubleType}),
-    \item missing transaction amount amputatation (replacing missing transaction amount values with the absolute difference between the original and new origin account balances),
+    \item missing transaction amount imputation (replacing missing transaction amount values with the absolute difference between the original and new origin account balances),
     \item missing balance imputation (estimates missing before- and after-transaction balance of origin account values based on the transaction amount, new origin balance, and transaction type)
 \end{itemize}
 The system incrementally loads newly available transaction and login records, applied the above preprocessing steps, partitions the data (logins by step, transactions by step and transation type) and saves in as Parquet files in storage.
@@ -953,7 +955,7 @@ In the final dashboard user is able to monitor real-time transaction and login a
 and investigate suspisious incoming transactions.
 To implement such functionalities the analitical module contains the following main components:
 \begin{itemize}
-    \item unsupervised anomaly detection model - used to flag incoming transactions as fradulent,
+    \item unsupervised anomaly detection model - used to flag incoming transactions as fraudulent,
     \item historical statistics calculation - computes and displayes key metrics regarding login and transactional activities. 
 \end{itemize}
 
@@ -1112,12 +1114,21 @@ To complete our project so it fullfilles all our functional and technical requir
 \section{Team PM3 contributions}
 \begin{itemize}
     \item Julia Kruk -- speed layer initialization, code cleanup, speed layer (kafka consumer + preprocessing),
-    \item Nadia Serafin -- ML inference implementation and tests,
+    \item Nadia Serafin -- ML inference implementation, Cassandra TTL implementation and testing,
     \item Barbara Seweryn -- EDA, anomaly detection experiments, report, presentation,
     \item Zuzanna Sienko -- initial dashboard design, anomaly detection experiments, model retraining.
 \end{itemize}
 
-
+\section{Planned use of GenAI}
+GenAI tools will be used as a supportive assistance. Specifically, it will be used for:
+\begin{itemize}
+    \item help with research;
+    \item code assistance to explore implementation alternatives;
+    \item assistance with writing unit and integration tests;
+    \item styling the dashboard (e.g., CSS);
+    \item debugging potential errors;
+    \item grammar improvement of the report, creating LaTex tables and diagrams.
+\end{itemize}
 
 \newpage
 % ----------------------------  LIST OF FIGURES --------------------------------
